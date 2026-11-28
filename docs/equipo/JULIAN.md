@@ -137,3 +137,35 @@ Leer [ANALISIS_ESTADISTICO.md](../ANALISIS_ESTADISTICO.md). Incorporar el contex
 8. Entregar a Daniela e Ismael contrato, resultados esperados e IDs de evidencia. Verificar CA-15,16,18; consulta analítica sin modificación.
 Entregables: diccionario extendido, migración/seed, módulo analítico y pruebas con resultados calculados independientemente. Los patrones sembrados son de demostración, no conclusiones reales.
 Encargo a Codex: «Implementa T17 conforme a docs/ANALISIS_ESTADISTICO.md, conserva invariantes y contratos, y documenta denominadores, exclusiones y política de reinspección. No delegues cálculos al LLM».
+
+## 14. Parámetros obligatorios para integrar tu trabajo
+Referencia común: [INTEGRACION_EQUIPO.md](../INTEGRACION_EQUIPO.md). Estas reglas concretan la coordinación previa y prevalecen sobre rutas antes sugeridas.
+
+### Entradas y salidas que debes acordar en T20
+- Tu implementación va en backend/, db/migrations/, data/demo/ y procedures/. No crear otra API o DB paralela para la demo.
+- Lideras esquemas de entidades, enums, cantidades, errores y propuestas en contracts/v1/, revisados por Daniela e Ismael.
+- Recibes principal autenticado y datos tipados; nunca confías en role enviado libremente ni en identidad redactada por el agente.
+- Produces JSON snake_case con IDs estables, unidades, fechas con zona, version y evidencia. Respetar rutas y códigos HTTP del acuerdo.
+- Analítica devuelve tasas 0..1, numeradores/denominadores, warnings y snapshot; UI y LLM no recalculan tus métricas.
+- Expón las operaciones como servicio HTTP para n8n; Daniela no debe abrir tu archivo SQLite ni importar funciones privadas.
+
+### Compatibilidad y configuración
+- Acordar runtime/versiones y bloquear dependencias antes de instalar en cada máquina.
+- DATABASE_URL sin rutas personales; migraciones explícitas y volumen persistente. No resetear automáticamente en arranque.
+- En cambios de esquema, conservar datos o documentar migración. No cambiar IDs/enums sin actualizar contrato, fixture y consumidores.
+- Mantener GET /health sin efectos y errores estructurados, para que Ismael pueda comprobar el servicio.
+
+### Primera entrega a los compañeros
+1. Esquemas y fixtures S01-S05 y S08-S09, diccionario y política de cantidades/reinspección.
+2. Instrucciones probadas de migración/seed/arranque y variables por nombre.
+3. Ejemplos de lectura, propuesta, confirmación, conflicto y análisis sin datos.
+4. Resultado numérico esperado de bloqueo y tasas, calculado sin IA.
+5. Lista de qué rutas están implementadas y cuáles no.
+
+### Verificación antes de dar tu parte por lista
+- [ ] Productor cumple los esquemas v1 y conserva la semántica de null/listas/unidades.
+- [ ] n8n consume una consulta real y una confirmación sin adaptaciones improvisadas.
+- [ ] Daniela renderiza el fixture analítico sin renombrar campos ni recalcular.
+- [ ] Se ejecutan rechazo sin permisos, conflicto, duplicado y persistencia.
+- [ ] La entrega incluye commit/configuración/evidencia y no solo una DB local.
+Coordinar turno para editar contratos y docs raíz. Trabajar en main sincronizada; no reemplazar archivos ajenos para resolver conflictos.
