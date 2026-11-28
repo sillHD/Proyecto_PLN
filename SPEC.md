@@ -1,13 +1,15 @@
 # SPEC - Bodega con trazabilidad
 
 ## Problema
+Dominio: bodega de producto terminado del sector metalmecánico, con piezas identificadas por referencia/lote, procedencia y registros de inspección.
+
 Las ubicaciones y movimientos no siempre se registran oportunamente. Los productos no conformes pueden confundirse con disponibles. Las novedades afectan pedidos y despachos y requieren orientación operativa.
 
 ## Objetivo
-Implementar un asistente que interprete reportes, consulte datos y procedimientos, pida aclaraciones y prepare acciones verificables con confirmación.
+Implementar un asistente para bodega metalmecánica que interprete reportes, consulte datos y procedimientos, pida aclaraciones, prepare acciones verificables con confirmación y explique patrones estadísticos de calidad con gráficos.
 
 ## Alcance aprobado
-Una bodega, catálogo reducido, lotes, cantidades, ubicaciones, condición de calidad, pedidos, asignaciones, movimientos, despachos, procedimientos versionados e historial. Calendario, notificaciones, gráficos y reportes se integran después del núcleo.
+Una bodega, catálogo reducido, lotes, cantidades, ubicaciones, condición de calidad, pedidos, asignaciones, movimientos, despachos, procedimientos versionados e historial. Se incluyen genealogía de materia prima, procedencia, inspecciones y envíos para análisis estadístico descriptivo por lote, referencia o envío. Calendario, notificaciones, gráficos, reportes y análisis se integran después del núcleo.
 
 ## Historias
 - HU-01 Bodega consulta ubicación, cantidades, calidad y fecha de actualización.
@@ -17,6 +19,7 @@ Una bodega, catálogo reducido, lotes, cantidades, ubicaciones, condición de ca
 - HU-05 Logística confirma una reprogramación y el aviso a un destinatario visible.
 - HU-06 Un operario recibe pasos fundamentados en un procedimiento vigente sin consultar al supervisor por cada caso habitual.
 - HU-07 Supervisor consulta indicadores e historial.
+- HU-08 Calidad/logística solicita análisis de un lote, producto (referencia o unidad por aclarar) o envío y recibe gráficos y explicación sobre patrones y posibles asociaciones con procedencia, sin atribuciones causales no sustentadas.
 
 ## Reglas
 Calidad y logística son dimensiones independientes. Bloquear no elimina existencias físicas. Un bloqueo parcial distingue cantidades afectadas y restantes. Un procedimiento de sustitución no permite cambiar referencia sin autorización. La disponibilidad excluye cantidades bloqueadas o comprometidas sin contarlas dos veces. La afectación de asignaciones debe ser explícita y consistente.
@@ -39,6 +42,11 @@ Las excepciones se escalan. El agente no detecta fisuras físicamente ni conoce 
 - CA-13 Errores y estados vacíos/cargando se muestran en español. Evidencia cruda visible, sin secretos.
 - CA-14 Consumo de IA registrado, pasos/reintentos limitados y presupuesto protegido antes de llamadas.
 
+- CA-15 Análisis por lote/referencia/envío declara filtros, periodo, etapa, procedencia interpretada, snapshot y evidencia; cifras reproducibles mediante código.
+- CA-16 Tasas usan cantidades inspeccionadas comparables y política de reinspección; faltantes, denominador cero, muestras escasas o falta de comparador se muestran explícitamente.
+- CA-17 Gráficos, exportaciones y explicación usan el mismo resultado analítico; el modelo no inventa cifras ni calcula métricas.
+- CA-18 La explicación diferencia asociación de causalidad e identifica datos sintéticos; ejecutar análisis no cambia inventario ni dispara avisos.
+
 ## Indicadores
 Unidades por referencia/calidad/ubicación; inventario sin ubicación; tiempo de preparación; despachos a tiempo respecto de fecha comprometida original; pedidos reprogramados. Documentar denominadores, fechas, unidades y tratamiento de datos faltantes.
 
@@ -47,3 +55,7 @@ Múltiples bodegas, sensores, diagnóstico automático de calidad, ERP, QuickBoo
 
 ## Decisiones pendientes
 Excel específicamente o alternativa aceptada; proveedor de Calendar; SMS o WhatsApp y destinatarios; procedimientos definitivos del escenario. No inventar aprobación para estas decisiones.
+
+## Extensión analítica metalmecánica
+Alcance detallado en [ANALISIS_ESTADISTICO.md](docs/ANALISIS_ESTADISTICO.md). Procedencia distingue proveedor de materia prima, lote de materia prima y origen de fabricación. Un envío puede contener varios lotes; su etapa de detección no prueba origen del defecto.
+El MVP compara tasas de no conformidad, distribución de defectos y evolución temporal cuando haya datos adecuados. No incluye diagnóstico causal automático ni rechazo de proveedores decidido por el modelo.
