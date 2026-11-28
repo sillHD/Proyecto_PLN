@@ -32,3 +32,6 @@ Registrar qué se probó realmente y qué sigue pendiente.
 
 ## Guías detalladas del equipo
 Leer docs/PLAN_GENERAL.md y la guía aplicable en docs/equipo/JULIAN.md, DANIELA.md o ISMAEL.md antes de trabajar en ese frente. Las rutas sugeridas son propuestas, no componentes ya implementados. Acordar contratos antes de desarrollar los tres frentes; no añadir delegación automática ni suponer que un integrante cubre todas las pruebas.
+
+## Rama de trabajo acordada
+Por instrucción explícita de Ismael, trabajar directamente en main y subir allí los cambios verificados. No crear ramas ni PR por defecto. Sincronizar antes de modificar, preservar cambios ajenos y no usar push forzado para resolver divergencias.
