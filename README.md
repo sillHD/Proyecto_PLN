@@ -2,7 +2,7 @@
 
 Proyecto final de PLN de Julián, Daniela e Ismael.
 
-Asistente agéntico para consultar y actualizar inventario de producto terminado, orientar al personal con procedimientos aprobados y coordinar pedidos y despachos.
+Asistente agéntico para el sector metalmecánico: consulta y actualización de inventario de piezas terminadas, guía operativa, coordinación de pedidos/despachos y análisis estadístico de calidad por lote, referencia o envío.
 
 ## Estado
 Repositorio inicializado. La documentación de arranque define el alcance; la aplicación, base de datos, workflow y conexiones externas aún deben implementarse y verificarse. No hay despliegue activo.
@@ -36,3 +36,9 @@ Las instrucciones de ejecución se documentarán con comandos comprobados cuando
 - [Guía de Ismael](docs/equipo/ISMAEL.md): n8n, DeepSeek/OpenRouter, memoria, herramientas y conexiones.
 
 Las guías describen trabajo asignado y pendiente; no constituyen evidencia de implementación. Para el primer hito, trabajar juntos hasta completar el caso L-025 antes de ampliar las integraciones.
+
+## Contexto metalmecánico y análisis estadístico
+El catálogo de demo incluirá piezas metalmecánicas ficticias (bridas, ejes y soportes) con trazabilidad de materia prima, proveedor, proceso e inspecciones. Los datos seguirán siendo propios y sintéticos.
+El agente podrá atender «Analiza el lote L-025: ¿la no conformidad se relaciona con su procedencia?». Consultará históricos comparables, ejecutará una herramienta estadística de solo lectura y explicará resultados con gráficos en Streamlit.
+Consulta [el alcance analítico](docs/ANALISIS_ESTADISTICO.md): datos requeridos, método descriptivo, límites, pruebas y reparto. Una asociación observada no demuestra causalidad; muestras insuficientes o falta de comparadores se declaran.
+Esta ampliación está especificada, todavía no implementada.
