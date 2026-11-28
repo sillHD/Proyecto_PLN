@@ -28,3 +28,11 @@ El agente consulta inventario, asignaciones, pedidos y procedimientos; aclara la
 Leer SPEC.md, PLAN.md, TASKS.md y AGENTS.md. Ejecutar el encargo de CODEX_START.md para construir el primer flujo completo.
 
 Las instrucciones de ejecución se documentarán con comandos comprobados cuando exista la implementación.
+
+## Plan general y guías del equipo
+- [Plan general de desarrollo](docs/PLAN_GENERAL.md): fases, arquitectura, dependencias, escenarios y criterios de cierre.
+- [Guía de Julián](docs/equipo/JULIAN.md): datos propios, dominio, permisos, procedimientos y persistencia.
+- [Guía de Daniela](docs/equipo/DANIELA.md): Streamlit, confirmación, evidencia, indicadores y reportes.
+- [Guía de Ismael](docs/equipo/ISMAEL.md): n8n, DeepSeek/OpenRouter, memoria, herramientas y conexiones.
+
+Las guías describen trabajo asignado y pendiente; no constituyen evidencia de implementación. Para el primer hito, trabajar juntos hasta completar el caso L-025 antes de ampliar las integraciones.
