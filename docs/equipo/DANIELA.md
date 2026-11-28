@@ -96,7 +96,7 @@ No escribir directamente a DB desde la UI. La extracción/validación inicial y 
 | Sin datos/error/timeout | Mensajes legibles en español | 13 |
 | Gráficos/exportación | Valores coinciden con fixture y filtros | 11 |
 | Red interna | UI llama URL interna de producción | 12 |
-Coordina una matriz de CA-01 a CA-14 con los tres; cada uno aporta evidencia de su módulo.
+Coordina una matriz de CA-01 a CA-18 con los tres; cada uno aporta evidencia de su módulo.
 Capturas sin secretos y fixtures no equivalen a prueba real de modelo o de integración externa.
 
 ## 11. Uso de Codex
@@ -125,3 +125,37 @@ Leer [ANALISIS_ESTADISTICO.md](../ANALISIS_ESTADISTICO.md). Depende del contrato
 7. Probar muestras pequeñas, sin comparador, unidades incompatibles, reinspecciones y daño detectado después del envío sin inspección previa.
 8. Aportar evidencia CA-15 a CA-18 con Julián e Ismael. Mantener T13 de indicadores operativos; esta función lo amplía.
 Encargo a Codex: «Implementa T18 con fixtures y contrato de T17; muestra datos, denominadores y límites, exporta el mismo análisis y no realices llamadas pagadas para calcular gráficos».
+
+## 14. Parámetros obligatorios para integrar tu trabajo
+Referencia común: [INTEGRACION_EQUIPO.md](../INTEGRACION_EQUIPO.md). Respetar sus campos, rutas, configuración y fixtures antes de implementar vistas.
+
+### Contrato y límites de tu módulo
+- Código en app/; cliente HTTP centralizado. Las vistas no crean llamadas distintas con campos propios.
+- Consumir contratos v1: answer, evidence, proposed_operation, analysis y error. No extraer IDs o cantidades del texto answer para ejecutar acciones.
+- Mantener request_id por intento y session_id por conversación; la identidad procede del mecanismo de autenticación acordado.
+- Formulario envía operation_id, confirmed e idempotency_key. No construye before/after ni permisos para forzar ejecución.
+- Reintento de la misma operación conserva idempotency_key; una propuesta editada requiere preparación nueva.
+- Gráficos y archivos usan mismo analysis_id/snapshot_id. Mostrar tasas como porcentajes sin modificar valores originales.
+- Traducir enums compartidos al español para mostrar; no enviar etiquetas traducidas en lugar del código acordado.
+- Diferenciar null, cero, [] y fallo; mostrar estados partial y advertencias sin ocultarlos.
+
+### Configuración y colaboración
+- Usar N8N_CHAT_URL y N8N_CONFIRM_URL, sin IP personal ni clave OpenRouter. APP_MODE identifica fixtures/integración.
+- requirements de app con runtime/versiones acordados en T20; no usar una versión distinta por comodidad.
+- Cliente con timeout; ninguna mutación repetida automáticamente sin idempotencia. Rerun no dispara llamadas.
+- No acceder a DB ni endpoints internos fuera de las rutas acordadas. Cambios de contrato se revisan con Julián e Ismael.
+
+### Primera entrega a los compañeros
+1. UI funcional con fixtures S01-S05 y errores representativos.
+2. Cliente HTTP aislado con configuración documentada y sin secretos.
+3. Captura de propuesta pendiente y rechazo/conflicto, con los mismos nombres del contrato.
+4. Vista analítica basada en fixture S08 con filtros, unidades, warnings y corte.
+5. Comandos probados de arranque y pruebas de consumo de respuestas reales.
+
+### Verificación antes de dar tu parte por lista
+- [ ] Fixtures y servicio real pueden intercambiarse sin cambiar lógica de vistas.
+- [ ] Funciona chat y confirmación con n8n de Ismael y DB de Julián.
+- [ ] No se duplica ejecución por doble clic/rerun; errores de servidor no aparecen como éxito.
+- [ ] Valores exportados coinciden con datos vistos y resultado analítico.
+- [ ] Evidencia distingue pruebas de UI, pruebas integradas y pruebas reales de IA.
+Coordinar archivos raíz y dependencias; mantener main sincronizada sin sobrescribir cambios de los demás.
