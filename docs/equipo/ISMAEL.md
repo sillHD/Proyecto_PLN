@@ -134,3 +134,39 @@ Leer [ANALISIS_ESTADISTICO.md](../ANALISIS_ESTADISTICO.md). Preparar contrato co
 7. Enviar al modelo solo agregados pertinentes y limitar respuestas/llamadas dentro de los USD 5 existentes.
 8. Probar consultas reformuladas, cambio de ámbito, memoria, ausencia de comparador y fixture con confusión por proceso/turno. Validar CA-15 a CA-18 sin tratar patrones sintéticos como resultados industriales reales.
 Encargo a Codex: «Implementa T19 a partir de la herramienta tipada de T17 y docs/ANALISIS_ESTADISTICO.md; mantén solo lectura, grounding numérico, advertencias y límites de tokens».
+
+## 15. Parámetros obligatorios para integrar tu trabajo
+Referencia común: [INTEGRACION_EQUIPO.md](../INTEGRACION_EQUIPO.md). El workflow consume el mismo contrato que la app y el servicio de dominio.
+
+### Transporte, herramientas y autoridad
+- Archivos en n8n/; coordinar infra/, compose.yaml y configuración de servicios con los tres.
+- Publicar rutas /webhook/bodega/v1/chat y /webhook/bodega/v1/confirm; no entregar a Daniela URLs de prueba ni IP personales.
+- DOMAIN_API_URL apunta al servicio backend en red interna. Evitar localhost para otro contenedor.
+- Propagar request_id, sesión vinculada a identidad, IDs de propuestas/análisis y códigos de error sin alterarlos.
+- No convertir objetos JSON en textos ambiguos ni envolverlos de forma distinta entre workflows.
+- El agente solo usa herramientas permitidas con esquemas v1; no autoriza su propia confirmación.
+- El principal autenticado se valida/transfiere por mecanismo seguro acordado; no aceptar user_id/role del prompt como autoridad.
+- La memoria se aísla por usuario y sesión; la evidencia procede de salidas de herramientas, no de citas generadas.
+- Analítica devuelve el resultado de T17 y narrative fundamentada en answer; series/snapshot no se reconstruyen mediante LLM.
+
+### Entorno y configuración
+- Liderar T20 para acordar versión exacta de n8n, nodos, Python, dependencias y formato de contratos.
+- Mantener un catálogo de variables; OpenRouter key solo en servidor/credenciales n8n, límites globales y reserva.
+- Separar transporte interno de URLs públicas para navegador. Exportar workflow sin credenciales ni datos de ejecución.
+- Importación reproducible: indicar qué configurar manualmente, qué publicar y cómo verificar salud.
+- Coordinar errores/timeout/reintentos con Julián; ante partial reintentar solo efectos pendientes, no toda la operación.
+
+### Primera entrega a los compañeros
+1. Workflow con fixtures S01-S07 sin consumo pagado por defecto.
+2. Esquema de rutas/respuestas compartido y ejemplos de error consumibles por Streamlit.
+3. Conexión real al servicio de Julián antes de incorporar modelo y conectores.
+4. Configuración de ejecución conjunta, volumen/red y variables por nombre.
+5. Evidencia separada de importación, ejecución de herramientas, memoria e invocación real del modelo.
+
+### Verificación antes de dar tu parte por lista
+- [ ] Daniela conecta sin cambiar nombres de campos/rutas ni pegar credenciales.
+- [ ] Julián recibe y devuelve datos tipados, identidad válida e idempotencia.
+- [ ] Consulta, bloqueo y error atraviesan app-n8n-backend completos.
+- [ ] Gráficos/narrativa usan mismo analysis_id/snapshot_id.
+- [ ] Límites de gasto y pruebas simuladas/reales están documentados.
+Trabajar en main; coordinar turno para editar contratos/compose/archivos raíz y sincronizar antes de publicar.
