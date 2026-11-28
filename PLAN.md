@@ -54,3 +54,9 @@ README, SPEC, PLAN, TASKS, AGENTS, skills con dos fichas, n8n/workflow.json, app
 
 ## Plan de ejecución detallado
 Consultar [docs/PLAN_GENERAL.md](docs/PLAN_GENERAL.md) para fases, dependencias y puertas de cierre. Las guías de cada integrante se enlazan desde README.md. Este documento conserva las decisiones técnicas; el plan general organiza el trabajo y no las sustituye.
+
+## Sector metalmecánico y herramienta analítica
+Ver [diseño estadístico](docs/ANALISIS_ESTADISTICO.md). Añadir genealogía de materias primas, proveedores ficticios, proceso/turno, inspecciones por etapa, defectos, envíos y composición por lotes.
+La herramienta de solo lectura analizar_calidad resuelve ámbito/filtros, consulta datos y ejecuta cálculo Python determinista compartido; n8n recibe métricas, denominadores, advertencias y series. Streamlit renderiza gráficos/exporta desde ese mismo resultado. DeepSeek explica agregados pequeños sin aritmética ni causalidad inventada.
+Cada análisis conserva identificador y fecha de corte/versiones para que narrativa, gráficos y archivo coincidan. No mezclar inspecciones repetidas, tipos de unidades ni etapas. Consultar CA-15 a CA-18.
+La ampliación conserva el primer hito y el presupuesto; no exige datos externos ni inferencia estadística avanzada.
