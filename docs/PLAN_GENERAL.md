@@ -1,7 +1,7 @@
 # Plan general de desarrollo - Bodega con trazabilidad
 
 ## 1. Propósito y estado
-Construir un sistema agéntico para consultar y actualizar inventario propio de producto terminado, orientar al personal mediante procedimientos aprobados y coordinar pedidos y despachos.
+Construir un sistema agéntico para una bodega metalmecánica: consultar y actualizar inventario de piezas terminadas, orientar al personal, coordinar pedidos/despachos y analizar patrones estadísticos de calidad.
 Este documento convierte el alcance en una secuencia de trabajo. No acredita funcionalidades terminadas: el repositorio contiene documentación y la implementación está pendiente.
 SPEC.md define requisitos y criterios CA; PLAN.md define decisiones técnicas. Este plan organiza su ejecución. Si hay contradicciones, resolverlas y actualizar los documentos antes de programar.
 
@@ -123,7 +123,7 @@ No existe atomicidad automática entre DB, calendario y mensajes. Guardar estado
 La respuesta cruda visible se depura de secretos e información innecesaria; no se expone razonamiento privado del modelo.
 
 ## 11. Evaluación y evidencias
-SPEC.md contiene CA-01 a CA-14. Cada tarea de TASKS.md debe enlazar evidencia:
+SPEC.md contiene CA-01 a CA-18. Cada tarea de TASKS.md debe enlazar evidencia:
 - Tipo: fixture, prueba automatizada, prueba manual real o captura.
 - Fecha, responsable, configuración sin secretos y comando/pasos.
 - Entrada, resultado esperado, resultado observado y estado.
@@ -150,3 +150,9 @@ Pendientes: Excel o alternativa aceptada, proveedor de Calendar, SMS/WhatsApp, d
 Por instrucción de Ismael, trabajar directamente en main y subir cambios verificados allí, sin crear ramas ni PR por defecto. Sincronizar antes de editar, coordinar archivos compartidos y resolver divergencias sin push forzado. Mantener contrato, pruebas y cambios documentados.
 Coordinar README, SPEC, PLAN, TASKS y dependencias entre los tres. Cada persona pide a Codex una tarea acotada y revisa el resultado.
 La presentación explica problema, costo observado o hipótesis sin cifras inventadas, propuesta, demo, n8n, SDD, controles, evaluación, límites y reparto.
+
+## 15. Extensión aprobada: metalmecánica y análisis estadístico
+[Diseño detallado](ANALISIS_ESTADISTICO.md). Crear catálogo ficticio de piezas y registrar referencia/material, proveedor, lote de materia prima, origen de fabricación, proceso/turno cuando existan, inspecciones por etapa y composición de envíos.
+El agente interpreta solicitudes sobre lote/producto/envío, aclara procedencia y comparadores, llama analizar_calidad y explica patrones. Python realiza los cálculos y Streamlit genera gráficos/archivos del mismo resultado. La explicación distingue asociación de causalidad y reconoce datos insuficientes.
+Ampliar F0-F1 con el contrato y los datos necesarios. Tras T10, ejecutar T17 (Julián: datos y cálculo), T18 (Daniela: visualización/exportación) y T19 (Ismael: herramienta/narrativa). Estas tareas complementan F5 sin retirar Calendar, mensajería o guía operativa.
+Agregar a la demo una consulta breve de calidad/procedencia con gráfica y límites; conservar el máximo de diez minutos. Evaluación con CA-15 a CA-18 y escenarios de tasas, muestras, confusión y reinspecciones. No implementar análisis causal automático ni atribuir defectos al proveedor por una simple coincidencia.
