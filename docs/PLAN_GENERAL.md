@@ -147,6 +147,6 @@ Hosting y mensajería se costean aparte. No depender de modelos gratuitos para p
 Pendientes: Excel o alternativa aceptada, proveedor de Calendar, SMS/WhatsApp, destinatario de prueba y procedimientos finales. Esas decisiones no bloquean el núcleo.
 
 ## 14. Colaboración y entrega
-Ramas sugeridas: feature/datos-dominio, feature/agente-n8n, feature/streamlit-reportes. Integrar por PR con contrato, pruebas y cambios documentados; no modificar en paralelo el mismo archivo compartido.
+Por instrucción de Ismael, trabajar directamente en main y subir cambios verificados allí, sin crear ramas ni PR por defecto. Sincronizar antes de editar, coordinar archivos compartidos y resolver divergencias sin push forzado. Mantener contrato, pruebas y cambios documentados.
 Coordinar README, SPEC, PLAN, TASKS y dependencias entre los tres. Cada persona pide a Codex una tarea acotada y revisa el resultado.
 La presentación explica problema, costo observado o hipótesis sin cifras inventadas, propuesta, demo, n8n, SDD, controles, evaluación, límites y reparto.
