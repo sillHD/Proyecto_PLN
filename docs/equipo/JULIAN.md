@@ -124,3 +124,16 @@ Checklist:
 - [ ] Evidencia y README actualizados.
 
 En la defensa explica por qué bloquear no reduce existencia, cómo se conserva la integridad y qué pasa si dos personas actúan sobre el mismo lote.
+
+## 13. Ampliación asignada: sector metalmecánico y estadística (T17)
+Leer [ANALISIS_ESTADISTICO.md](../ANALISIS_ESTADISTICO.md). Incorporar el contexto en T02/T03 y desarrollar el análisis después del primer hito.
+1. Crear referencias ficticias de piezas con unidad/material y, si aplica, revisión de especificación; no inventar tolerancias industriales.
+2. Modelar proveedor, materia prima y genealogía hasta lote terminado. Admitir varios orígenes sin duplicar unidades.
+3. Registrar inspecciones con etapa/fecha, población o cohorte, cantidad inspeccionada/no conforme y defectos separados. Documentar deduplicación de reinspecciones y cobertura de muestreo.
+4. Añadir envío físico y composición por lote, vinculado con pedido/despacho. Separar hallazgos previos y posteriores al despacho.
+5. Implementar módulo Python compartido y respuesta analítica tipada: alcance, filtros, corte/versiones, totales, grupos, denominadores, faltantes, series y advertencias.
+6. Calcular tasas ponderadas coherentes, defectos y evolución; preparar comparaciones por misma referencia y etapa. No sumar piezas/kg ni promediar tasas sin ponderar.
+7. Crear fixtures con tasas conocidas, origen único, faltantes, cero inspeccionados, varios defectos por unidad, reinspección, varios materiales y diferencia aparente por proceso/turno.
+8. Entregar a Daniela e Ismael contrato, resultados esperados e IDs de evidencia. Verificar CA-15,16,18; consulta analítica sin modificación.
+Entregables: diccionario extendido, migración/seed, módulo analítico y pruebas con resultados calculados independientemente. Los patrones sembrados son de demostración, no conclusiones reales.
+Encargo a Codex: «Implementa T17 conforme a docs/ANALISIS_ESTADISTICO.md, conserva invariantes y contratos, y documenta denominadores, exclusiones y política de reinspección. No delegues cálculos al LLM».
