@@ -42,3 +42,6 @@ Distinguir procedencia de materia prima y fabricación, inspecciones/defectos, p
 Calcular métricas con código determinista; DeepSeek solo interpreta intención y explica los resultados de herramientas. Mantener numeradores, denominadores, etapa, cobertura, deduplicación y fecha de corte.
 No inventar tolerancias, normas, causas raíz o significancia. Explicar asociaciones y límites; sin comparadores o datos suficientes, indicar insuficiencia. Un patrón sintético no demuestra un fenómeno industrial real.
 Análisis es solo lectura y no bloquea productos ni envía notificaciones. Mantener presupuesto y primer hito. Criterios CA-15 a CA-18 y tareas T17 a T19.
+
+## Integración obligatoria
+Antes de implementar, leer docs/INTEGRACION_EQUIPO.md y la sección de compatibilidad de la guía personal. Usar un contrato v1 compartido, no variantes locales. T20 debe materializar esquemas, fixtures, autenticación y entorno reproducible; los ejemplos del acuerdo aún no acreditan servicios operativos. Respetar propiedad de carpetas, coordinar archivos compartidos y comprobar productor/consumidor reales. No asumir que session_id o role libre autentican a alguien.
