@@ -113,3 +113,15 @@ Después integrar T07 y, tras el primer hito, T13. Revisar que Codex no sustituy
 - [ ] Indicadores/archivos.
 - [ ] Evaluación y documentación.
 En la defensa explica por qué historial visible y memoria son distintos, qué confirma el usuario y cómo verificas que un reporte coincide con la DB.
+
+## 13. Ampliación asignada: análisis por lote, producto o envío (T18)
+Leer [ANALISIS_ESTADISTICO.md](../ANALISIS_ESTADISTICO.md). Depende del contrato y cálculo T17; construir primero con fixtures.
+1. Crear vista/formulario de ámbito, ID, periodo, etapa y comparación; aclarar si producto significa referencia/unidad y mostrar el significado de procedencia.
+2. Consumir el resultado de analizar_calidad; no repetir fórmulas con otra lógica ni pedir al modelo que genere gráficos.
+3. Mostrar tasa por grupo con cantidades inspeccionadas/no conformes, distribución de defectos y serie temporal cuando haya datos adecuados.
+4. Incluir cobertura, faltantes, fecha de corte, advertencias y trazabilidad del envío/lote. Un grupo sin datos no equivale a cero defectos.
+5. Presentar narrativa de DeepSeek junto al gráfico; verificar que ambos corresponden al mismo analysis_id/snapshot y no afirman causalidad.
+6. Exportar filtros, tabla de métricas, gráficos y límites sin ejecutar un análisis nuevo distinto al mostrado.
+7. Probar muestras pequeñas, sin comparador, unidades incompatibles, reinspecciones y daño detectado después del envío sin inspección previa.
+8. Aportar evidencia CA-15 a CA-18 con Julián e Ismael. Mantener T13 de indicadores operativos; esta función lo amplía.
+Encargo a Codex: «Implementa T18 con fixtures y contrato de T17; muestra datos, denominadores y límites, exporta el mismo análisis y no realices llamadas pagadas para calcular gráficos».
