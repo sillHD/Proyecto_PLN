@@ -17,3 +17,5 @@ Implementa el primer hito de Bodega con trazabilidad: un usuario reporta «El lo
 Calendario, mensajería, indicadores y presentación siguen planificados después del núcleo. No pedir permisos para implementación local reversible; solicitar únicamente decisiones imprescindibles o credenciales por canales seguros. No afirmar que el sistema está completo si faltan integraciones reales.
 
 Plan detallado: docs/PLAN_GENERAL.md. Distribución ejecutable y listas de verificación en docs/equipo/JULIAN.md, docs/equipo/DANIELA.md y docs/equipo/ISMAEL.md. Lee la guía del frente correspondiente antes de implementar.
+
+Dominio actualizado: sector metalmecánico. Leer docs/ANALISIS_ESTADISTICO.md y preparar desde el modelo inicial los vínculos de procedencia, inspección y envío. El análisis estadístico de T17-T19 se implementa después de T10; no ampliar el primer hito hacia inferencia causal. Usar piezas y datos sintéticos, cálculos deterministas y narrativa fundamentada.
