@@ -24,6 +24,7 @@ Cada tarea se cierra con ruta de evidencia, comando y resultado; no confundir c�
 | T17 | Julián | Modelo metalmecánico, genealogía, inspecciones/envíos, fixtures y cálculo estadístico determinista | CA-15,16,18 | Pendiente |
 | T18 | Daniela | Filtros de análisis, gráficos, advertencias y exportación coherentes con snapshot | CA-15,16,17 | Pendiente |
 | T19 | Ismael | Herramienta analizar_calidad, aclaración de ámbito/procedencia y explicación fundamentada | CA-15,16,17,18 | Pendiente |
+| T20 | Todos; Ismael coordina | Materializar contratos v1, fixtures compartidos, autenticación, runtime y prueba de compatibilidad | CA-01 a CA-18, según interfaz | Pendiente |
 
 ## Primer hito
 L-025, pedido asociado y procedimiento de fisuras: consulta real, impacto, aclaración de cantidad, propuesta y bloqueo confirmado persistente. Casos de datos de demo: afectación parcial, lote sin pedidos, lote sustituto suficiente y falta de alternativas.
@@ -42,3 +43,7 @@ La ampliación de documentación no cierra tareas funcionales. Los estados de la
 ## Dependencias de la ampliación metalmecánica
 T01/T02/T03 incorporan el sector y el nuevo contrato de datos. El núcleo T10 sigue siendo prioritario. Después: T17 habilita T18 y T19, que se integran con T13 y se verifican juntos antes de cerrar T16.
 Diseño y escenarios: [ANALISIS_ESTADISTICO.md](docs/ANALISIS_ESTADISTICO.md). Las pruebas de aceptación abarcan ahora CA-01 a CA-18; no cerrar tareas por haber añadido esta documentación.
+
+## Puerta de integración T20
+Acuerdos en [INTEGRACION_EQUIPO.md](docs/INTEGRACION_EQUIPO.md). Se ejecuta con T01 antes de congelar las interfaces de T04/T06/T08. Julián lidera dominio/esquemas; Daniela valida consumo/confirmación; Ismael coordina transporte, identidad, configuración y ejecución conjunta.
+Cierre: contratos ejecutables versionados, fixtures S01-S09, versiones de entorno, variables por nombre, mecanismo de identidad y comando de validación realmente probado. Después verificar G1-G4 con servicios reales. La documentación de este acuerdo no marca T20 como completada.
