@@ -29,3 +29,6 @@ Comprobar git status antes de trabajar; preservar cambios ajenos.
 ## Pruebas esperadas
 Consultas con evidencia, memoria aislada, confirmación y rechazo sin confirmación, permisos, bloqueo parcial, concurrencia/versiones, idempotencia, persistencia tras reinicio, guía/escalamiento y fallos parciales externos.
 Registrar qué se probó realmente y qué sigue pendiente.
+
+## Guías detalladas del equipo
+Leer docs/PLAN_GENERAL.md y la guía aplicable en docs/equipo/JULIAN.md, DANIELA.md o ISMAEL.md antes de trabajar en ese frente. Las rutas sugeridas son propuestas, no componentes ya implementados. Acordar contratos antes de desarrollar los tres frentes; no añadir delegación automática ni suponer que un integrante cubre todas las pruebas.
