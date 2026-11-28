@@ -27,3 +27,11 @@ L-025, pedido asociado y procedimiento de fisuras: consulta real, impacto, aclar
 
 ## Reparto
 Julián: dominio y DB. Ismael: agente e integraciones. Daniela: Streamlit y evaluación. Todos entienden grounding, memoria, confirmación y justificación agéntica.
+
+## Guías de ejecución por responsable
+- [Julián](docs/equipo/JULIAN.md): T02-T05 y colaboración en T01,T07,T10-T16.
+- [Daniela](docs/equipo/DANIELA.md): T06,T07,T13 y colaboración en T01,T10,T14-T16.
+- [Ismael](docs/equipo/ISMAEL.md): T08,T09,T11,T12 y colaboración en T01,T07,T10,T14-T16.
+- [Plan general](docs/PLAN_GENERAL.md): dependencias, criterios de cierre e integración.
+
+La ampliación de documentación no cierra tareas funcionales. Los estados de la tabla se mantienen hasta aportar evidencia.
