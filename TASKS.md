@@ -21,6 +21,9 @@ Cada tarea se cierra con ruta de evidencia, comando y resultado; no confundir c�
 | T14 | Todos | Despliegue interno y workflow publicado | CA-12,13 | Pendiente |
 | T15 | Todos | Dos fichas reutilizables y documentación de ejecución | Repositorio exigido | Pendiente |
 | T16 | Todos | Evidencias, presentación <=10 diapositivas y demo <=10 min | Todos los CA | Pendiente |
+| T17 | Julián | Modelo metalmecánico, genealogía, inspecciones/envíos, fixtures y cálculo estadístico determinista | CA-15,16,18 | Pendiente |
+| T18 | Daniela | Filtros de análisis, gráficos, advertencias y exportación coherentes con snapshot | CA-15,16,17 | Pendiente |
+| T19 | Ismael | Herramienta analizar_calidad, aclaración de ámbito/procedencia y explicación fundamentada | CA-15,16,17,18 | Pendiente |
 
 ## Primer hito
 L-025, pedido asociado y procedimiento de fisuras: consulta real, impacto, aclaración de cantidad, propuesta y bloqueo confirmado persistente. Casos de datos de demo: afectación parcial, lote sin pedidos, lote sustituto suficiente y falta de alternativas.
@@ -35,3 +38,7 @@ Julián: dominio y DB. Ismael: agente e integraciones. Daniela: Streamlit y eval
 - [Plan general](docs/PLAN_GENERAL.md): dependencias, criterios de cierre e integración.
 
 La ampliación de documentación no cierra tareas funcionales. Los estados de la tabla se mantienen hasta aportar evidencia.
+
+## Dependencias de la ampliación metalmecánica
+T01/T02/T03 incorporan el sector y el nuevo contrato de datos. El núcleo T10 sigue siendo prioritario. Después: T17 habilita T18 y T19, que se integran con T13 y se verifican juntos antes de cerrar T16.
+Diseño y escenarios: [ANALISIS_ESTADISTICO.md](docs/ANALISIS_ESTADISTICO.md). Las pruebas de aceptación abarcan ahora CA-01 a CA-18; no cerrar tareas por haber añadido esta documentación.
