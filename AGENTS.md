@@ -35,3 +35,10 @@ Leer docs/PLAN_GENERAL.md y la guía aplicable en docs/equipo/JULIAN.md, DANIELA
 
 ## Rama de trabajo acordada
 Por instrucción explícita de Ismael, trabajar directamente en main y subir allí los cambios verificados. No crear ramas ni PR por defecto. Sincronizar antes de modificar, preservar cambios ajenos y no usar push forzado para resolver divergencias.
+
+## Dominio metalmecánico y análisis estadístico
+El producto se dirige al sector metalmecánico. Leer docs/ANALISIS_ESTADISTICO.md antes de modificar datos, herramientas o reportes analíticos.
+Distinguir procedencia de materia prima y fabricación, inspecciones/defectos, pedidos/despachos/envíos y composición por lotes. Los datos y procedimientos siguen siendo sintéticos del equipo.
+Calcular métricas con código determinista; DeepSeek solo interpreta intención y explica los resultados de herramientas. Mantener numeradores, denominadores, etapa, cobertura, deduplicación y fecha de corte.
+No inventar tolerancias, normas, causas raíz o significancia. Explicar asociaciones y límites; sin comparadores o datos suficientes, indicar insuficiencia. Un patrón sintético no demuestra un fenómeno industrial real.
+Análisis es solo lectura y no bloquea productos ni envía notificaciones. Mantener presupuesto y primer hito. Criterios CA-15 a CA-18 y tareas T17 a T19.
