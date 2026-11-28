@@ -51,3 +51,6 @@ No enviar mensajes reales durante desarrollo sin autorización explícita del de
 
 ## Entrega
 README, SPEC, PLAN, TASKS, AGENTS, skills con dos fichas, n8n/workflow.json, app/app.py, requirements, .env.example, evidencias y presentación PDF con fuente. No generar workflow vacío ni PDF ficticio como entrega terminada.
+
+## Plan de ejecución detallado
+Consultar [docs/PLAN_GENERAL.md](docs/PLAN_GENERAL.md) para fases, dependencias y puertas de cierre. Las guías de cada integrante se enlazan desde README.md. Este documento conserva las decisiones técnicas; el plan general organiza el trabajo y no las sustituye.
