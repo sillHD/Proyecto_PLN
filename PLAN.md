@@ -60,3 +60,6 @@ Ver [diseño estadístico](docs/ANALISIS_ESTADISTICO.md). Añadir genealogía de
 La herramienta de solo lectura analizar_calidad resuelve ámbito/filtros, consulta datos y ejecuta cálculo Python determinista compartido; n8n recibe métricas, denominadores, advertencias y series. Streamlit renderiza gráficos/exporta desde ese mismo resultado. DeepSeek explica agregados pequeños sin aritmética ni causalidad inventada.
 Cada análisis conserva identificador y fecha de corte/versiones para que narrativa, gráficos y archivo coincidan. No mezclar inspecciones repetidas, tipos de unidades ni etapas. Consultar CA-15 a CA-18.
 La ampliación conserva el primer hito y el presupuesto; no exige datos externos ni inferencia estadística avanzada.
+
+## Interoperabilidad entre integrantes
+Los parámetros comunes se fijan en [INTEGRACION_EQUIPO.md](docs/INTEGRACION_EQUIPO.md). La estructura antes sugerida se concreta allí: backend de Julián, app de Daniela, n8n/infra de Ismael y contracts compartidos. Antes de implementar consumidores incompatibles, cerrar T20 con esquemas/fixtures, runtime, autenticación y prueba de contrato. No duplicar reglas ni cálculos.
