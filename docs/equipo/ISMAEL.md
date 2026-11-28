@@ -122,3 +122,15 @@ Luego T09 y tras T10 las integraciones. Si faltan credenciales, reportar el bloq
 - [ ] Calendar y mensajería comprobados.
 - [ ] Despliegue y evidencias.
 Explica por qué el agente elige diferentes consultas según el caso, por qué temperatura cero no sustituye controles y cómo se evita gastar el presupuesto o duplicar acciones.
+
+## 14. Ampliación asignada: herramienta y explicación estadística (T19)
+Leer [ANALISIS_ESTADISTICO.md](../ANALISIS_ESTADISTICO.md). Preparar contrato con Julián y Daniela; activar después del núcleo T10 y cálculo T17.
+1. Añadir analizar_calidad como herramienta restrictiva de solo lectura con ámbito lote/referencia/envío, ID, periodo, comparación y filtros validados.
+2. Enseñar al agente a aclarar producto y procedencia, buscar IDs y no inferir un proveedor desde nombres ambiguos.
+3. Consumir cálculo Python de T17; conservar analysis_id, fecha de corte, evidencia, denominadores y advertencias. Coordinar entrega de series a Streamlit sin modificar las cifras.
+4. Elaborar narrativa breve: alcance, hallazgo cuantificado, asociación posible, alternativas, límites y siguiente revisión según procedimiento.
+5. Prohibir aritmética inventada, p-valores no calculados y causalidad no sustentada. Si faltan comparadores/inspecciones, explicar insuficiencia en vez de completar con suposiciones.
+6. No bloquear lotes ni notificar por solicitar análisis. Cualquier acción posterior vuelve al flujo confirmado y autorizado.
+7. Enviar al modelo solo agregados pertinentes y limitar respuestas/llamadas dentro de los USD 5 existentes.
+8. Probar consultas reformuladas, cambio de ámbito, memoria, ausencia de comparador y fixture con confusión por proceso/turno. Validar CA-15 a CA-18 sin tratar patrones sintéticos como resultados industriales reales.
+Encargo a Codex: «Implementa T19 a partir de la herramienta tipada de T17 y docs/ANALISIS_ESTADISTICO.md; mantén solo lectura, grounding numérico, advertencias y límites de tokens».
