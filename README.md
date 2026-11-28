@@ -42,3 +42,6 @@ El catálogo de demo incluirá piezas metalmecánicas ficticias (bridas, ejes y 
 El agente podrá atender «Analiza el lote L-025: ¿la no conformidad se relaciona con su procedencia?». Consultará históricos comparables, ejecutará una herramienta estadística de solo lectura y explicará resultados con gráficos en Streamlit.
 Consulta [el alcance analítico](docs/ANALISIS_ESTADISTICO.md): datos requeridos, método descriptivo, límites, pruebas y reparto. Una asociación observada no demuestra causalidad; muestras insuficientes o falta de comparadores se declaran.
 Esta ampliación está especificada, todavía no implementada.
+
+## Acuerdos para unir el trabajo
+Leer [INTEGRACION_EQUIPO.md](docs/INTEGRACION_EQUIPO.md): carpetas responsables, contrato v1, identidad, configuración, fixtures, pruebas y entregas. Las tres guías incluyen una lista específica de compatibilidad. T20 concreta los esquemas ejecutables y el entorno antes de unir módulos.
