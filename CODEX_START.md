@@ -19,3 +19,5 @@ Calendario, mensajería, indicadores y presentación siguen planificados despué
 Plan detallado: docs/PLAN_GENERAL.md. Distribución ejecutable y listas de verificación en docs/equipo/JULIAN.md, docs/equipo/DANIELA.md y docs/equipo/ISMAEL.md. Lee la guía del frente correspondiente antes de implementar.
 
 Dominio actualizado: sector metalmecánico. Leer docs/ANALISIS_ESTADISTICO.md y preparar desde el modelo inicial los vínculos de procedencia, inspección y envío. El análisis estadístico de T17-T19 se implementa después de T10; no ampliar el primer hito hacia inferencia causal. Usar piezas y datos sintéticos, cálculos deterministas y narrativa fundamentada.
+
+Antes del primer hito, leer docs/INTEGRACION_EQUIPO.md y cerrar los acuerdos ejecutables T20: contratos, fixtures, identidad, runtime/configuración y validación. Los módulos deben poder sustituir fixtures por servicios reales sin reescribir las interfaces. No introducir contratos alternativos ni marcar integración terminada con solo simulaciones.
