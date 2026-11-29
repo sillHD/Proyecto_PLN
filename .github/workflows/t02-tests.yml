@@ -1,0 +1,29 @@
+
+name: "T02 - Pruebas de inventario"
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "db/migrations/001_initial.sql"
+      - "tests/domain/test_t02_schema.py"
+      - ".github/workflows/t02-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  pruebas-t02:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener repositorio
+        uses: actions/checkout@v4
+
+      - name: Preparar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Ejecutar pruebas T02
+        run: python -m unittest discover -s tests/domain -p 'test_t02_schema.py' -v
