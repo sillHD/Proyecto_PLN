@@ -80,3 +80,6 @@ restricciones de integridad, migraciones y pruebas.
 - Estado: exitoso
 - Evidencia: [https://github.com/sillHD/Proyecto_PLN/actions/runs/46314118552/job/141506947247]
 - Pendiente: completar las invariantes restantes e integración.
+
+## Tercera ejecución.
+- Exitosa: https://github.com/sillHD/Proyecto_PLN/actions/runs/46316438772/job/141514283250
