@@ -72,3 +72,11 @@ Se aprobaron cuatro pruebas del esquema inicial:
 T02 continúa en desarrollo. Quedan pendientes otras
 restricciones de integridad, migraciones y pruebas.
 
+## Segunda ejecución verificada en GitHub Actions
+
+- Tarea: T02
+- Pruebas ejecutadas: 9
+- Resultado: Ran 9 tests in 0.010s - OK
+- Estado: exitoso
+- Evidencia: [https://github.com/sillHD/Proyecto_PLN/actions/runs/46314118552/job/141506947247]
+- Pendiente: completar las invariantes restantes e integración.
