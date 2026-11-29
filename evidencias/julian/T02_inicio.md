@@ -13,7 +13,7 @@
 python -m unittest discover -s tests/domain -p "test_t02_schema.py" -v
 ```
 
-## Evidencia de ejecución local del paquete (29 de noviembre de 2026)
+## Evidencia de ejecución local del paquete
 
 ```text
 test_cantidades_invalidas_rechazadas ... ok
@@ -43,8 +43,32 @@ Las pruebas se ejecutaron con `sqlite3` y `unittest` en una base de datos en mem
 - SQLite es una propuesta del PLAN para el MVP; formalizar la decisión en T20.
 - No se afirma integración con n8n o Streamlit, ni ejecución en la máquina del integrante.
 
-## Pruebas desde GitHub sin instalar Python
+## Pruebas desde GitHub
 
 El archivo `.github/workflows/t02-tests.yml` configura una ejecución en GitHub Actions, con Python 3.13 instalado en el ejecutor remoto, y `unittest` integrado. Tras publicar los archivos en `main`, abrir la pestaña **Actions**, buscar **T02 - Pruebas de inventario** y revisar el resultado. También se puede usar **Run workflow** para volver a probarlo manualmente.
 
 **Importante:** la ejecución local descrita arriba no equivale a una ejecución en GitHub Actions. Cuando se ejecute en GitHub, guardar el enlace de la ejecución o una captura y anotar resultado en esta evidencia. El flujo se crea como apoyo a T02, sin definir la versión global de Python del proyecto (decisión compartida T20).
+
+
+## Primera ejecución verificada en GitHub Actions
+
+- Tarea: T02
+- Rama: main
+- Workflow: T02 - Pruebas de inventario
+- Trabajo: pruebas-t02
+- Comando: python -m unittest discover -s tests/domain -p "test_t02_schema.py" -v
+- Resultado: Ran 4 tests in 0.009s - OK
+- Estado: exitoso
+- Evidencia: (https://github.com/sillHD/Proyecto_PLN/actions/runs/46309202142/job/141491487495)
+
+### Alcance de esta verificación
+
+Se aprobaron cuatro pruebas del esquema inicial:
+1. Rechazo de cantidades inválidas.
+2. Rechazo de referencias incompatibles.
+3. Representación inicial del lote L-025.
+4. Representación del bloqueo parcial de cinco piezas.
+
+T02 continúa en desarrollo. Quedan pendientes otras
+restricciones de integridad, migraciones y pruebas.
+
