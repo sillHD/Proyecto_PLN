@@ -27,4 +27,4 @@ jobs:
           python-version: "3.13"
 
       - name: Ejecutar pruebas T02
-       run: python -m unittest discover -s tests/domain -p 'test_t0*.py' -v
+        run: python -m unittest discover -s tests/domain -p 'test_t0*.py' -v
