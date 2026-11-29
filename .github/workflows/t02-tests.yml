@@ -6,8 +6,8 @@ on:
   push:
     branches: [main]
     paths:
-      - "db/migrations/001_initial.sql"
-      - "tests/domain/test_t02_schema.py"
+      - "db/migrations/**"
+      - "tests/domain/test_t02_*.py"
       - ".github/workflows/t02-tests.yml"
 
 permissions:
@@ -26,4 +26,4 @@ jobs:
           python-version: "3.13"
 
       - name: Ejecutar pruebas T02
-        run: python -m unittest discover -s tests/domain -p 'test_t02_schema.py' -v
+        run: python -m unittest discover -s tests/domain -p 'test_t02_*.py' -v
