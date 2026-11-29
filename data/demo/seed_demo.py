@@ -17,9 +17,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 DEMO_FILE = ROOT / "data" / "demo" / "demo_inventory.sqlite3"
+
 MIGRATIONS = (
     ROOT / "db" / "migrations" / "001_initial.sql",
     ROOT / "db" / "migrations" / "002_quantity_guards.sql",
+    ROOT / "db" / "migrations" / "003_confirmed_operations.sql",
 )
 DEMO_INSTANT = "2026-11-29T12:00:00Z"
 
