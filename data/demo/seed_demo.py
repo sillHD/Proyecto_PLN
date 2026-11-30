@@ -18,19 +18,18 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 DEMO_FILE = ROOT / "data" / "demo" / "demo_inventory.sqlite3"
 
-MIGRATIONS = (
-    ROOT / "db" / "migrations" / "001_initial.sql",
-    ROOT / "db" / "migrations" / "002_quantity_guards.sql",
-    ROOT / "db" / "migrations" / "003_confirmed_operations.sql",
-)
 DEMO_INSTANT = "2026-11-29T12:00:00Z"
 
 
 def migrate(connection):
-    """Aplica las dos migraciones T02 sobre una DB NUEVA y vacia."""
-    connection.execute("PRAGMA foreign_keys = ON")
-    for path in MIGRATIONS:
-        connection.executescript(path.read_text(encoding="utf-8"))
+    """Aplica las migraciones versionadas sin reiniciar los datos."""
+    import sys
+
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+
+    from backend.migrate import apply_migrations
+    return apply_migrations(connection)
 
 
 def seed(connection):
