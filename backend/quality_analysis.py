@@ -6,14 +6,16 @@ se cuenta una sola vez por etapa: la ultima inspeccion de esa etapa, dentro
  piezas inspeccionadas, nunca promedio sin ponderar de tasas por lote.
 
 No se atribuye causalidad a proveedores, procesos, maquinas ni turnos.
-El snapshot_id es una huella del resultado, NO un almacén persistido: T20
- debe acordar almacenamiento para GET /v1/analyses/{analysis_id}.
+El cálculo puro no modifica tablas; la ruta HTTP guarda un snapshot inmutable
+para que gráficos, narrativa y exportaciones recuperen el mismo análisis.
 """
 
 from collections import Counter, defaultdict
 from contextlib import closing
 from datetime import datetime, timezone
 from hashlib import sha256
+from pathlib import Path
+from urllib.parse import quote
 import json
 import os
 import secrets
@@ -256,16 +258,63 @@ def _empty_result(target_type, target_id, stage, start_at, end_at, lots):
     }
 
 
+
+def _open_analysis_database():
+    """Abre una base persistente existente sin crearla, con lectura y guardado del snapshot.
+
+    Se escribe solo en analysis_snapshots, nunca en inventario, inspecciones o pedidos.
+    """
+    value = os.getenv("DATABASE_URL", "")
+    if not value.startswith("sqlite:///"):
+        raise RuntimeError("DATABASE_URL debe ser una URL sqlite:/// de ruta absoluta")
+    location = Path(value[len("sqlite:///"):])
+    if not location.is_absolute() or not location.is_file():
+        raise RuntimeError("No existe la base persistente indicada por DATABASE_URL")
+    uri = "file:" + quote(str(location.resolve()), safe="/") + "?mode=rw"
+    connection = sqlite3.connect(uri, uri=True, timeout=5)
+    connection.row_factory = sqlite3.Row
+    connection.execute("PRAGMA foreign_keys = ON")
+    return connection
+
+
+def _persist_snapshot(connection, result):
+    """Guarda un análisis sólo una vez; recupera el original en llamadas repetidas."""
+    # calculate_quality sigue siendo puro y sus pruebas deben permanecer iguales.
+    snapshot = {**result, "snapshot_persisted": True}
+    row = connection.execute(
+        "SELECT snapshot_id, payload_json FROM analysis_snapshots WHERE analysis_id=?",
+        (snapshot["analysis_id"],),
+    ).fetchone()
+    if row is not None:
+        if row["snapshot_id"] != snapshot["snapshot_id"]:
+            raise RuntimeError("Conflicto de identificadores de análisis; no sobrescribir")
+        return json.loads(row["payload_json"])
+    connection.execute(
+        "INSERT INTO analysis_snapshots(analysis_id,snapshot_id,generated_at,payload_json) VALUES (?,?,?,?)",
+        (snapshot["analysis_id"], snapshot["snapshot_id"], snapshot["generated_at"],
+         json.dumps(snapshot, ensure_ascii=False, sort_keys=True, separators=(",", ":"))),
+    )
+    return snapshot
+
+
+def _authorized(request, failure):
+    """Restringe ambas rutas al servicio interno, sin aceptar roles del payload."""
+    token = os.getenv("SERVICE_AUTH_TOKEN")
+    if not token:
+        return failure("DEPENDENCY_UNAVAILABLE", "Autenticación interna no configurada", 503, retryable=True)
+    if not secrets.compare_digest(request.headers.get("authorization", ""), f"Bearer {token}"):
+        return failure("UNAUTHENTICATED", "Falta una credencial interna válida", 401)
+    return None
+
+
 def register_quality_routes(app):
-    """Expone una herramienta de lectura autenticada antes de la ruta comodín."""
+    """Expone cálculo y recuperación del snapshot; inventario siempre inalterado."""
     @app.post("/v1/tools/analisis_calidad")
     async def analisis_calidad(request: Request):
-        from backend.main import failure, open_readonly_database
-        token = os.getenv("SERVICE_AUTH_TOKEN")
-        if not token:
-            return failure("DEPENDENCY_UNAVAILABLE", "Autenticación interna no configurada", 503, retryable=True)
-        if not secrets.compare_digest(request.headers.get("authorization", ""), f"Bearer {token}"):
-            return failure("UNAUTHENTICATED", "Falta una credencial interna válida", 401)
+        from backend.main import failure
+        rejected = _authorized(request, failure)
+        if rejected is not None:
+            return rejected
         try:
             body = await request.json()
         except ValueError:
@@ -276,16 +325,46 @@ def register_quality_routes(app):
         if body.get("schema_version") != SCHEMA_VERSION:
             return failure("VALIDATION_ERROR", "Versión de contrato no admitida", 400)
         try:
-            with closing(open_readonly_database()) as conn:
-                data = calculate_quality(conn, target_type=body["target_type"],
-                                         target_id=body["target_id"],
-                                         stage=body.get("stage", "pre_dispatch"),
-                                         start_at=body.get("start_at"), end_at=body.get("end_at"))
+            with closing(_open_analysis_database()) as conn:
+                # Una lectura y su snapshot corresponden al mismo estado de DB.
+                conn.execute("BEGIN IMMEDIATE")
+                try:
+                    data = calculate_quality(conn, target_type=body["target_type"],
+                                             target_id=body["target_id"],
+                                             stage=body.get("stage", "pre_dispatch"),
+                                             start_at=body.get("start_at"), end_at=body.get("end_at"))
+                    if data is None:
+                        conn.rollback()
+                        return failure("NOT_FOUND", "No se encontró el ámbito solicitado", 404)
+                    stored = _persist_snapshot(conn, data)
+                    conn.commit()
+                except Exception:
+                    conn.rollback()
+                    raise
         except (ValueError, TypeError) as exc:
             return failure("VALIDATION_ERROR", str(exc), 400)
         except (sqlite3.Error, RuntimeError, OSError):
-            return failure("DEPENDENCY_UNAVAILABLE", "No se pudo calcular el análisis de calidad", 503, retryable=True)
-        if data is None:
-            return failure("NOT_FOUND", "No se encontró el ámbito solicitado", 404)
+            return failure("DEPENDENCY_UNAVAILABLE", "No se pudo guardar el análisis de calidad", 503, retryable=True)
         return {"schema_version": SCHEMA_VERSION, "status": "ok", "tool": "analisis_calidad",
+                "data": stored, "evidence": stored["evidence"]}
+
+    @app.get("/v1/analyses/{analysis_id}")
+    async def recuperar_analisis(analysis_id: str, request: Request):
+        from backend.main import failure
+        rejected = _authorized(request, failure)
+        if rejected is not None:
+            return rejected
+        if not (len(analysis_id) == 20 and analysis_id.startswith("ANL-") and
+                all(ch in "0123456789abcdef" for ch in analysis_id[4:])):
+            return failure("VALIDATION_ERROR", "Identificador de análisis no válido", 400)
+        try:
+            with closing(_open_analysis_database()) as conn:
+                row = conn.execute("SELECT payload_json FROM analysis_snapshots WHERE analysis_id=?",
+                                   (analysis_id,)).fetchone()
+        except (sqlite3.Error, RuntimeError, OSError):
+            return failure("DEPENDENCY_UNAVAILABLE", "No se pudo recuperar el análisis", 503, retryable=True)
+        if row is None:
+            return failure("NOT_FOUND", "No se encontró el análisis solicitado", 404)
+        data = json.loads(row["payload_json"])
+        return {"schema_version": SCHEMA_VERSION, "status": "ok", "tool": "recuperar_analisis",
                 "data": data, "evidence": data["evidence"]}
