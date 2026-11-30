@@ -1,0 +1,314 @@
+{
+  "schema_version": "1.0",
+  "catalog_id": "bodega-procedimientos-referenciados-v1",
+  "demo_only": true,
+  "notice": "Procedimientos operativos originales para simulación académica, fundamentados en referencias a normas industriales publicadas. No son reproducciones de las normas, ni procedimientos aprobados por una empresa, ni certifican conformidad del producto. Los criterios de aceptación, tolerancias, plan de inspección y alcance normativo deben establecerlos personal competente, planos y especificaciones aplicables.",
+  "procedures": [
+    {
+      "procedure_id": "PROC-FISURAS",
+      "procedure_version": "1.0",
+      "effective_from": "2026-11-01",
+      "valid_until": null,
+      "updated_at": "2026-11-29T00:00:00Z",
+      "title": "Reporte de fisuras y delimitación del lote afectado",
+      "applies_when": "Se reportan fisuras visibles o sospecha de defecto en un lote terminado, incluido L-025.",
+      "requirements": [
+        "Identificar lot_id y reference_id",
+        "Registrar quién informa y qué observó",
+        "Determinar la cantidad afectada y si corresponde a unidades asignadas o libres"
+      ],
+      "steps": [
+        "Registrar el reporte como indicio de posible no conformidad, sin clasificar automáticamente la fisura ni atribuir causa",
+        "Consultar lote, ubicaciones, estado de calidad y asignaciones vigentes",
+        "Preguntar cuántas piezas están afectadas; si es ambiguo, detener cualquier propuesta de cambio",
+        "Informar los pedidos potencialmente afectados con cantidades verificadas",
+        "Derivar a personal de calidad para inspección documentada; si es soldadura por fusión, revisar aplicabilidad de ISO 17637:2016 y criterios de ISO 5817:2023 definidos para la pieza"
+      ],
+      "authorized_roles": [
+        "quality",
+        "logistics",
+        "viewer"
+      ],
+      "escalate_when": [
+        "No es posible identificar lote o unidades afectadas",
+        "Existen asignaciones múltiples y no se sabe a cuál corresponde el defecto",
+        "Se requiere decidir tolerancias, defectos físicos o causas técnicas"
+      ],
+      "normative_references": [
+        {
+          "standard": "ISO 9001:2026",
+          "title": "Sistemas de gestión de la calidad — Requisitos",
+          "official_url": "https://www.iso.org/standard/9001",
+          "reference_type": "Requisitos generales de gestión; no criterio dimensional específico",
+          "application": "Identificación y trazabilidad (8.5.2); control de salidas no conformes (8.7)."
+        },
+        {
+          "standard": "ISO 17637:2016",
+          "title": "Ensayos no destructivos de soldaduras — Ensayo visual de uniones soldadas por fusión",
+          "official_url": "https://www.iso.org/standard/67259",
+          "reference_type": "Aplicable solo a inspección visual de uniones soldadas por fusión",
+          "application": "Solo si la fisura denunciada corresponde a una unión soldada por fusión."
+        },
+        {
+          "standard": "ISO 5817:2023",
+          "title": "Soldadura — Niveles de calidad para imperfecciones en determinadas uniones soldadas por fusión",
+          "official_url": "https://www.iso.org/standard/80209",
+          "reference_type": "Aplicable a las uniones y materiales cubiertos, solo con nivel de calidad especificado y personal competente",
+          "application": "Solo si la unión está cubierta y se ha establecido el nivel de calidad contractual."
+        }
+      ],
+      "technical_limitations": [
+        "La IA no inspecciona físicamente piezas ni emite conformidad por sí misma",
+        "No establecer tolerancias o niveles de aceptación sin plano, contrato, criterio acordado y evidencia de inspección",
+        "Citar norma y edición efectivamente aplicable; si falta criterio, escalar a personal de calidad"
+      ]
+    },
+    {
+      "procedure_id": "PROC-BLOQUEO",
+      "procedure_version": "1.0",
+      "effective_from": "2026-11-01",
+      "valid_until": null,
+      "updated_at": "2026-11-29T00:00:00Z",
+      "title": "Retención preventiva de piezas de un lote",
+      "applies_when": "Calidad solicita retener una cantidad identificada de piezas por sospecha de no conformidad.",
+      "requirements": [
+        "Rol calidad autenticado",
+        "Cantidad positiva, entera y vinculada a una partición concreta",
+        "Lote, asignación afectada y ubicación de cuarentena identificados",
+        "Propuesta actual y confirmación explícita"
+      ],
+      "steps": [
+        "Identificar lote y piezas afectadas para evitar uso o despacho no intencional mientras calidad determina conformidad (enfoque ISO 9001:2026, 8.7)",
+        "Identificar de qué asignación provienen las piezas; no elegir pedidos al azar",
+        "Preparar una propuesta de bloqueo sin modificar existencias",
+        "Mostrar cantidad, motivo, efectos sobre el pedido y versiones para revisión",
+        "Ejecutar solo tras confirmación válida del rol de calidad",
+        "Registrar movimiento y auditoría; comprobar que la existencia física total se conserva"
+      ],
+      "authorized_roles": [
+        "quality"
+      ],
+      "escalate_when": [
+        "Cantidad no determinada o superior a las piezas elegibles",
+        "Falta asignación afectada o existe ambigüedad",
+        "Propuesta vencida, versiones obsoletas o falta autorización",
+        "La situación requiere una acción que el backend todavía no implementa"
+      ],
+      "normative_references": [
+        {
+          "standard": "ISO 9001:2026",
+          "title": "Sistemas de gestión de la calidad — Requisitos",
+          "official_url": "https://www.iso.org/standard/9001",
+          "reference_type": "Requisitos generales de gestión; no criterio dimensional específico",
+          "application": "Control de productos no conformes (8.7), trazabilidad (8.5.2)."
+        }
+      ],
+      "technical_limitations": [
+        "La IA no inspecciona físicamente piezas ni emite conformidad por sí misma",
+        "No establecer tolerancias o niveles de aceptación sin plano, contrato, criterio acordado y evidencia de inspección",
+        "Citar norma y edición efectivamente aplicable; si falta criterio, escalar a personal de calidad"
+      ]
+    },
+    {
+      "procedure_id": "PROC-CUARENTENA",
+      "procedure_version": "1.0",
+      "effective_from": "2026-11-01",
+      "valid_until": null,
+      "updated_at": "2026-11-29T00:00:00Z",
+      "title": "Segregación y ubicación en cuarentena",
+      "applies_when": "Se ha autorizado una retención y debe distinguirse físicamente el material retenido.",
+      "requirements": [
+        "Destino identificado como zona de cuarentena activa",
+        "Lote y cantidades identificados",
+        "Permiso y confirmación de la operación que corresponda"
+      ],
+      "steps": [
+        "Identificar la ubicación origen y el destino de cuarentena",
+        "Identificar y segregar unidades de forma que no se despachen inadvertidamente ni se mezclen con las conformes; comprobar saldos sin duplicar inventario",
+        "Registrar la segregación mediante una operación autorizada y auditable",
+        "Consultar nuevamente el lote para comprobar ubicación, cantidades y pedido afectado",
+        "Escalar a responsable operativo si el traslado físico no se ha efectuado o no puede verificarse"
+      ],
+      "authorized_roles": [
+        "quality"
+      ],
+      "escalate_when": [
+        "Ubicación de cuarentena inexistente o inactiva",
+        "Se pretende registrar como hecho un traslado físico no verificado",
+        "Se requiere un movimiento autónomo aún no disponible en el backend"
+      ],
+      "normative_references": [
+        {
+          "standard": "ISO 9001:2026",
+          "title": "Sistemas de gestión de la calidad — Requisitos",
+          "official_url": "https://www.iso.org/standard/9001",
+          "reference_type": "Requisitos generales de gestión; no criterio dimensional específico",
+          "application": "Control de no conformidades (8.7) y preservación (8.5.4)."
+        }
+      ],
+      "technical_limitations": [
+        "La IA no inspecciona físicamente piezas ni emite conformidad por sí misma",
+        "No establecer tolerancias o niveles de aceptación sin plano, contrato, criterio acordado y evidencia de inspección",
+        "Citar norma y edición efectivamente aplicable; si falta criterio, escalar a personal de calidad"
+      ]
+    },
+    {
+      "procedure_id": "PROC-SUSTITUTOS",
+      "procedure_version": "1.0",
+      "effective_from": "2026-11-01",
+      "valid_until": null,
+      "updated_at": "2026-11-29T00:00:00Z",
+      "title": "Consulta de lotes sustitutos para un pedido afectado",
+      "applies_when": "Un pedido presenta faltante porque algunas piezas asignadas dejaron de ser utilizables.",
+      "requirements": [
+        "Referencia exacta y cantidad faltante conocidas",
+        "Inventario conforme, activo y no asignado validado",
+        "No confundir stock físico con disponibilidad"
+      ],
+      "steps": [
+        "Consultar el faltante del pedido sin modificar la asignación original",
+        "Buscar exclusivamente piezas de la misma referencia",
+        "Buscar únicamente piezas de la misma referencia y especificación documental vigente; excluir retenidas, no conformes, sin ubicación verificable y comprometidas",
+        "Mostrar alternativas con sus cantidades reales y evidencia",
+        "Solicitar aprobación operativa antes de cualquier reasignación",
+        "Informar cuando ninguna alternativa cubre la cantidad requerida"
+      ],
+      "authorized_roles": [
+        "quality",
+        "logistics",
+        "viewer"
+      ],
+      "escalate_when": [
+        "No existen piezas suficientes de la misma referencia",
+        "Se propone cambiar referencia sin autorización",
+        "Se requiere efectuar una reasignación que todavía no tiene operación implementada"
+      ],
+      "normative_references": [
+        {
+          "standard": "ISO 9001:2026",
+          "title": "Sistemas de gestión de la calidad — Requisitos",
+          "official_url": "https://www.iso.org/standard/9001",
+          "reference_type": "Requisitos generales de gestión; no criterio dimensional específico",
+          "application": "Identificación y trazabilidad (8.5.2), liberación de productos (8.6)."
+        },
+        {
+          "standard": "ISO 10007:2017",
+          "title": "Gestión de la calidad — Directrices para la gestión de la configuración",
+          "official_url": "https://www.iso.org/standard/70400",
+          "reference_type": "Directrices; no requisito de aceptación de piezas",
+          "application": "Directrices para mantener la identificación y configuración de la referencia."
+        }
+      ],
+      "technical_limitations": [
+        "La IA no inspecciona físicamente piezas ni emite conformidad por sí misma",
+        "No establecer tolerancias o niveles de aceptación sin plano, contrato, criterio acordado y evidencia de inspección",
+        "Citar norma y edición efectivamente aplicable; si falta criterio, escalar a personal de calidad"
+      ]
+    },
+    {
+      "procedure_id": "PROC-ESCALAMIENTO",
+      "procedure_version": "1.0",
+      "effective_from": "2026-11-01",
+      "valid_until": null,
+      "updated_at": "2026-11-29T00:00:00Z",
+      "title": "Escalamiento por falta de inventario o excepción operativa",
+      "applies_when": "No hay sustituto suficiente, falta información o se requiere una autorización fuera del alcance automático.",
+      "requirements": [
+        "Identificar el pedido y el lote implicados si existen",
+        "Conservar fecha original comprometida y estado actual",
+        "Registrar motivo de la excepción"
+      ],
+      "steps": [
+        "Resumir la situación con identificadores y cantidades verificadas",
+        "Distinguir causa reportada de causa comprobada",
+        "Informar faltante, pedidos afectados, fecha original y evidencia; registrar la excepción sin atribuir una causa técnica no demostrada",
+        "Remitir a calidad o logística según responsabilidad",
+        "No alterar la fecha de entrega ni enviar avisos sin operación y confirmación autorizadas",
+        "Registrar la decisión humana cuando esté disponible el flujo correspondiente"
+      ],
+      "authorized_roles": [
+        "quality",
+        "logistics",
+        "viewer"
+      ],
+      "escalate_when": [
+        "No hay sustitutos",
+        "El problema excede los permisos del usuario",
+        "Se requieren comunicaciones externas, reprogramación o decisión de calidad no aprobadas"
+      ],
+      "normative_references": [
+        {
+          "standard": "ISO 9001:2026",
+          "title": "Sistemas de gestión de la calidad — Requisitos",
+          "official_url": "https://www.iso.org/standard/9001",
+          "reference_type": "Requisitos generales de gestión; no criterio dimensional específico",
+          "application": "Gestión de no conformidades (8.7) y acciones correctivas cuando proceda (10.2)."
+        }
+      ],
+      "technical_limitations": [
+        "La IA no inspecciona físicamente piezas ni emite conformidad por sí misma",
+        "No establecer tolerancias o niveles de aceptación sin plano, contrato, criterio acordado y evidencia de inspección",
+        "Citar norma y edición efectivamente aplicable; si falta criterio, escalar a personal de calidad"
+      ]
+    },
+    {
+      "procedure_id": "PROC-LIBERACION",
+      "procedure_version": "1.0",
+      "effective_from": "2026-11-01",
+      "valid_until": null,
+      "updated_at": "2026-11-29T00:00:00Z",
+      "title": "Revisión previa a liberar piezas retenidas",
+      "applies_when": "Se solicita volver a habilitar piezas previamente retenidas.",
+      "requirements": [
+        "Identificar lote, partición y cantidad retenida",
+        "Resultado de revisión técnica documentado",
+        "Autorización expresa de personal de calidad",
+        "Operación de liberación implementada y confirmada; de lo contrario, no ejecutar"
+      ],
+      "steps": [
+        "Consultar la razón original y la auditoría de la retención",
+        "Solicitar inspección y decisión documentadas de calidad frente al plano, especificación y norma técnica aplicables; no inferir conformidad desde el chat",
+        "Verificar que la persona que autoriza tenga el rol correspondiente",
+        "Mantener las piezas retenidas hasta que exista una operación de liberación validada",
+        "Cuando exista el flujo aprobado, registrar quién liberó, motivo, fecha y cambios",
+        "No afirmar que las piezas están conformes solo porque se solicitó su liberación"
+      ],
+      "authorized_roles": [
+        "quality"
+      ],
+      "escalate_when": [
+        "No existe resultado de inspección válido",
+        "Falta autorización del responsable de calidad",
+        "El backend aún no dispone de una operación de liberación segura"
+      ],
+      "normative_references": [
+        {
+          "standard": "ISO 9001:2026",
+          "title": "Sistemas de gestión de la calidad — Requisitos",
+          "official_url": "https://www.iso.org/standard/9001",
+          "reference_type": "Requisitos generales de gestión; no criterio dimensional específico",
+          "application": "Liberación de productos (8.6), control de productos no conformes (8.7)."
+        },
+        {
+          "standard": "ISO 17637:2016",
+          "title": "Ensayos no destructivos de soldaduras — Ensayo visual de uniones soldadas por fusión",
+          "official_url": "https://www.iso.org/standard/67259",
+          "reference_type": "Aplicable solo a inspección visual de uniones soldadas por fusión",
+          "application": "Inspección visual solo si se trata de una unión soldada por fusión."
+        },
+        {
+          "standard": "ISO 5817:2023",
+          "title": "Soldadura — Niveles de calidad para imperfecciones en determinadas uniones soldadas por fusión",
+          "official_url": "https://www.iso.org/standard/80209",
+          "reference_type": "Aplicable a las uniones y materiales cubiertos, solo con nivel de calidad especificado y personal competente",
+          "application": "Calificación de imperfecciones solo cuando exista especificación aplicable y nivel de calidad definido."
+        }
+      ],
+      "technical_limitations": [
+        "La IA no inspecciona físicamente piezas ni emite conformidad por sí misma",
+        "No establecer tolerancias o niveles de aceptación sin plano, contrato, criterio acordado y evidencia de inspección",
+        "Citar norma y edición efectivamente aplicable; si falta criterio, escalar a personal de calidad"
+      ]
+    }
+  ]
+}
