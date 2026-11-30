@@ -1,0 +1,42 @@
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.2.0, pluggy-1.7.0 -- /workspaces/Proyecto_PLN/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspaces/Proyecto_PLN
+plugins: anyio-4.16.0
+collecting ... collected 33 items
+
+tests/ui/test_analytics.py::test_fixture[S08] PASSED                     [  3%]
+tests/ui/test_analytics.py::test_fixture[S09 lote] PASSED                [  6%]
+tests/ui/test_analytics.py::test_fixture[S09 env\xedo] PASSED            [  9%]
+tests/ui/test_analytics.py::test_unknown PASSED                          [ 12%]
+tests/ui/test_analytics.py::test_exports PASSED                          [ 15%]
+tests/ui/test_client.py::test_consulta PASSED                            [ 18%]
+tests/ui/test_client.py::test_aclaracion PASSED                          [ 21%]
+tests/ui/test_client.py::test_confirmacion[S03-None] PASSED              [ 24%]
+tests/ui/test_client.py::test_confirmacion[S05 permiso-FORBIDDEN] PASSED [ 27%]
+tests/ui/test_client.py::test_confirmacion[S05 conflicto-VERSION_CONFLICT] PASSED [ 30%]
+tests/ui/test_client.py::test_confirmacion[S05 vencida-EXPIRED_OPERATION] PASSED [ 33%]
+tests/ui/test_client.py::test_timeout PASSED                             [ 36%]
+tests/ui/test_client.py::test_id_incompatible PASSED                     [ 39%]
+tests/ui/test_interaction.py::test_chat_rerun PASSED                     [ 42%]
+tests/ui/test_interaction.py::test_new_and_restore PASSED                [ 45%]
+tests/ui/test_interaction.py::test_confirm_and_views PASSED              [ 48%]
+tests/ui/test_interaction.py::test_cancel PASSED                         [ 51%]
+tests/ui/test_interaction.py::test_quality_read_only PASSED              [ 54%]
+tests/ui/test_presentation.py::test_display_does_not_change_source PASSED [ 57%]
+tests/ui/test_presentation.py::test_unknown_is_not_zero PASSED           [ 60%]
+tests/ui/test_presentation.py::test_colombia_time PASSED                 [ 63%]
+tests/ui/test_reports.py::test_snapshot[0] PASSED                        [ 66%]
+tests/ui/test_reports.py::test_snapshot[5] PASSED                        [ 69%]
+tests/ui/test_reports.py::test_filter PASSED                             [ 72%]
+tests/ui/test_reports.py::test_csv PASSED                                [ 75%]
+tests/ui/test_reports.py::test_excel PASSED                              [ 78%]
+tests/ui/test_reports.py::test_pdf PASSED                                [ 81%]
+tests/ui/test_views.py::test_inventory_same_fixture[0] PASSED            [ 84%]
+tests/ui/test_views.py::test_inventory_same_fixture[5] PASSED            [ 87%]
+tests/ui/test_views.py::test_filters PASSED                              [ 90%]
+tests/ui/test_views.py::test_order_after_block PASSED                    [ 93%]
+tests/ui/test_views.py::test_order_before_block PASSED                   [ 96%]
+tests/ui/test_views.py::test_logistics_no_external_effects PASSED        [100%]
+
+============================== 33 passed in 2.42s ==============================
