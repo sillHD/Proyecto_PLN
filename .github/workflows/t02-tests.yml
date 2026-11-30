@@ -9,7 +9,7 @@ on:
       - "db/migrations/**"
       - "data/demo/**"
       - "backend/**"
-      - "tests/domain/test_t0*.py"
+      - "tests/domain/**"
       - ".github/workflows/t02-tests.yml"
       - "tests/integration/**"
 
@@ -33,7 +33,7 @@ jobs:
         run: python -m pip install -r backend/requirements.txt
 
       - name: Ejecutar pruebas T02 T03 T04
-        run: python -m unittest discover -s tests/domain -p 'test_t0*.py' -v
+        run: python -m unittest discover -s tests/domain -p 'test_t*.py' -v
 
       - name: Verificar servidor HTTP real y persistencia
         run: python tests/integration/smoke_backend.py
