@@ -1,0 +1,62 @@
+name: bodega-trazabilidad
+services:
+  backend:
+    build: {context: ., dockerfile: infra/Dockerfile}
+    environment:
+      SERVICE_AUTH_TOKEN: ${SERVICE_AUTH_TOKEN:?Run infra.setup_env}
+      ACTOR_TOKENS_JSON: ${ACTOR_TOKENS_JSON:?Run infra.setup_env}
+      DATABASE_URL: sqlite:////data/inventory.sqlite3
+    command: [python, -m, uvicorn, backend.main:app, --host, 0.0.0.0, --port, '8000']
+    volumes: [inventory:/data]
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+  gateway:
+    build: {context: ., dockerfile: infra/Dockerfile}
+    env_file: .env
+    environment:
+      DOMAIN_API_URL: http://backend:8000
+      GATEWAY_DATABASE: /data/integration.sqlite3
+    command: [python, -m, uvicorn, infra.gateway.main:app_factory, --factory, --host, 0.0.0.0, --port, '8001']
+    volumes: [integration:/data]
+    depends_on:
+      backend: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://localhost:8001/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:2.49.9
+    environment:
+      GATEWAY_AUTH_TOKEN: ${GATEWAY_AUTH_TOKEN:?Run infra.setup_env}
+      N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY:?Run infra.setup_env}
+      GATEWAY_URL: http://gateway:8001
+      N8N_BLOCK_ENV_ACCESS_IN_NODE: 'false'
+      N8N_DIAGNOSTICS_ENABLED: 'false'
+      N8N_PERSONALIZATION_ENABLED: 'false'
+      N8N_SECURE_COOKIE: 'false'
+      N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS: 'true'
+      EXECUTIONS_DATA_SAVE_ON_ERROR: none
+      EXECUTIONS_DATA_SAVE_ON_SUCCESS: none
+      EXECUTIONS_DATA_SAVE_MANUAL_EXECUTIONS: 'false'
+      GENERIC_TIMEZONE: America/Bogota
+    ports: ['127.0.0.1:5678:5678']
+    volumes: [n8n_data:/home/node/.n8n, './n8n:/workflows:ro']
+    depends_on:
+      gateway: {condition: service_healthy}
+  app:
+    build: {context: ., dockerfile: app/Dockerfile}
+    environment:
+      APP_MODE: integrated
+      N8N_CHAT_URL: http://n8n:5678/webhook/bodega/v1/chat
+      N8N_CONFIRM_URL: http://n8n:5678/webhook/bodega/v1/confirm
+      N8N_TIMEOUT: '240'
+    ports: ['127.0.0.1:8501:8501']
+    depends_on: [n8n]
+volumes:
+  inventory:
+  integration:
+  n8n_data:

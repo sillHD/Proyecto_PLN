@@ -144,7 +144,7 @@ Explicar qué fecha selecciona la población. Denominador cero muestra «sin dat
 USD 5 de créditos IA; USD 1 reservado. Limitar tokens, pasos, reintentos y concurrencia; registrar uso.
 Pruebas de interfaz y dominio sin modelo. Llamadas reales acotadas en integración; no usar llamadas pagadas por defecto.
 Hosting y mensajería se costean aparte. No depender de modelos gratuitos para prometer disponibilidad.
-Pendientes: Excel o alternativa aceptada, proveedor de Calendar, SMS/WhatsApp, destinatario de prueba y procedimientos finales. Esas decisiones no bloquean el núcleo.
+Pendientes: Excel o alternativa aceptada, destinatario de prueba y procedimientos finales. Google Calendar y Telegram ya fueron elegidos; sus credenciales/prueba real están pendientes. Esas decisiones no bloquean el núcleo.
 
 ## 14. Colaboración y entrega
 Por instrucción de Ismael, trabajar directamente en main y subir cambios verificados allí, sin crear ramas ni PR por defecto. Sincronizar antes de editar, coordinar archivos compartidos y resolver divergencias sin push forzado. Mantener contrato, pruebas y cambios documentados.
@@ -161,3 +161,7 @@ Agregar a la demo una consulta breve de calidad/procedencia con gráfica y lími
 [INTEGRACION_EQUIPO.md](INTEGRACION_EQUIPO.md) fija estructura, rutas, campos, estados, fechas, cantidades, contratos v1, autenticación, configuración y fixtures comunes. Complementa F0 mediante T20: no esperar al final para decidir cómo se conectan las partes.
 Julián produce dominio y analítica; Daniela consume y presenta; Ismael coordina agente/transporte. Los tres validan productor-consumidor y mantienen contratos compartidos. Entregar código junto con configuración, fixtures, evidencia y limitaciones, no archivos aislados que requieran reescritura.
 Puertas de integración: G0 acuerdos ejecutables, G1 consulta real, G2 bloqueo confirmado, G3 guía/logística y G4 análisis coherente. Rutas y versiones finales se materializan antes de programar dependencias. Cada guía personal contiene checklist de compatibilidad.
+
+## 17. Estado de la integración de Ismael
+Consultar [evidencia](../evidencias/ismael/IMPLEMENTACION_V1.md) y [arranque](../n8n/README.md). Hay workflow ejecutado en instancia temporal real, memoria durable, contratos y bloqueo confirmado probado, con proveedor de modelo simulado. La nueva migración 006 y adaptadores implementan reprogramación/Calendar/Telegram, verificadas mediante mocks.
+Canales fijados por el usuario: Google Calendar y Telegram. Mantener pendientes pruebas reales de credenciales, Docker y modelo. El núcleo ya puede ser consumido por Streamlit; las vistas operativas generales no se sustituyen por fixtures en modo integrado. La analítica T17 ya se consume por el chat con gráficos y descargas.

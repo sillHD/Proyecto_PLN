@@ -1,0 +1,523 @@
+{
+  "id": "BodegaTrazabilidadV1",
+  "name": "Bodega - agente con herramientas y confirmacion v1",
+  "active": false,
+  "nodes": [
+    {
+      "id": "22911e1f-ed9e-5b2f-957f-104eaa59e27c",
+      "name": "Entrada chat",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "bodega/v1/chat",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "webhookId": "22911e1f-ed9e-5b2f-957f-104eaa59e27c"
+    },
+    {
+      "id": "decdc1d7-d5fd-51f2-bdba-61706167a41e",
+      "name": "Validar y recuperar memoria",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.GATEWAY_URL + \"/internal/start\" }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ \"Bearer \" + $env.GATEWAY_AUTH_TOKEN }}"
+            },
+            {
+              "name": "X-Actor-Token",
+              "value": "={{ $(\"Entrada chat\").first().json.headers[\"x-actor-token\"] || \"\" }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $(\"Entrada chat\").first().json.body }}",
+        "options": {
+          "timeout": 90000
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "691fb8f2-a8b9-5475-ac8a-a9d8a40c199f",
+      "name": "Entrada finalizada",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "state",
+              "leftValue": "={{ $json.state }}",
+              "rightValue": "model",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "7dbc27bc-04fd-58a3-800e-ec5bcc967e4e",
+      "name": "Razonar con modelo",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        100
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.GATEWAY_URL + \"/internal/model\" }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ \"Bearer \" + $env.GATEWAY_AUTH_TOKEN }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ {run_id: $json.run_id} }}",
+        "options": {
+          "timeout": 90000
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "5bd520b3-7a6d-55ff-adb3-cd427a065fb9",
+      "name": "Solicita herramientas",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        880,
+        100
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "state",
+              "leftValue": "={{ $json.state }}",
+              "rightValue": "tools",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "47fd446d-cc86-55a1-bc1d-d174e45f9443",
+      "name": "Ejecutar herramientas permitidas",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1100,
+        230
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.GATEWAY_URL + \"/internal/tools\" }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ \"Bearer \" + $env.GATEWAY_AUTH_TOKEN }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ {run_id: $json.run_id} }}",
+        "options": {
+          "timeout": 90000
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "206c504a-54cc-5d64-a636-cebb88db2222",
+      "name": "Continuar ciclo",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1320,
+        230
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "state",
+              "leftValue": "={{ $json.state }}",
+              "rightValue": "model",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "c8556843-d074-530b-bc59-5251dec0b139",
+      "name": "Respuesta chat",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1320,
+        -50
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json.response || {schema_version: \"1.0\", request_id: $(\"Entrada chat\").first().json.body.request_id || \"invalid\", status: \"error\", answer: \"Servicio de integración no disponible; no se reintentó la operación.\", evidence: [], proposed_operation: null, analysis: null, error: {code: \"DEPENDENCY_UNAVAILABLE\", message: \"Servicio de integración no disponible\", retryable: true, details: {} } } }}",
+        "options": {
+          "responseCode": "={{ $json.http_status || 503 }}"
+        }
+      }
+    },
+    {
+      "id": "d15f88da-ab49-5308-b920-e8e328f8b37c",
+      "name": "Entrada confirmacion",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        500
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "bodega/v1/confirm",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "webhookId": "d15f88da-ab49-5308-b920-e8e328f8b37c"
+    },
+    {
+      "id": "3c04dc73-d8a0-5513-8444-3dcfae6d1613",
+      "name": "Confirmar fuera del modelo",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        300,
+        500
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.GATEWAY_URL + \"/internal/confirm\" }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ \"Bearer \" + $env.GATEWAY_AUTH_TOKEN }}"
+            },
+            {
+              "name": "X-Actor-Token",
+              "value": "={{ $(\"Entrada confirmacion\").first().json.headers[\"x-actor-token\"] || \"\" }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $(\"Entrada confirmacion\").first().json.body }}",
+        "options": {
+          "timeout": 90000
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "b9302317-1ad3-5c70-823d-0b9bb809b040",
+      "name": "Respuesta confirmacion",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        600,
+        500
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json.response || {schema_version: \"1.0\", request_id: $(\"Entrada confirmacion\").first().json.body.request_id || \"invalid\", status: \"error\", answer: \"Servicio de integración no disponible; no se reintentó la operación.\", evidence: [], proposed_operation: null, analysis: null, error: {code: \"DEPENDENCY_UNAVAILABLE\", message: \"Servicio de integración no disponible\", retryable: true, details: {} } } }}",
+        "options": {
+          "responseCode": "={{ $json.http_status || 503 }}"
+        }
+      }
+    },
+    {
+      "id": "e4e53a74-c2a0-5abd-bcc1-ef0db2cf3f01",
+      "name": "Entrada analisis",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        750
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "bodega/v1/analysis",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "webhookId": "e4e53a74-c2a0-5abd-bcc1-ef0db2cf3f01"
+    },
+    {
+      "id": "49860986-0f6d-5e36-b6ea-5f335c4df3a6",
+      "name": "Recuperar snapshot",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        300,
+        750
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.GATEWAY_URL + \"/internal/analysis\" }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ \"Bearer \" + $env.GATEWAY_AUTH_TOKEN }}"
+            },
+            {
+              "name": "X-Actor-Token",
+              "value": "={{ $(\"Entrada analisis\").first().json.headers[\"x-actor-token\"] || \"\" }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $(\"Entrada analisis\").first().json.body }}",
+        "options": {
+          "timeout": 90000
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "5bfb6840-72e3-5f49-93c9-34c400d58c4e",
+      "name": "Respuesta analisis",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        600,
+        750
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json.response || {schema_version: \"1.0\", request_id: $(\"Entrada analisis\").first().json.body.request_id || \"invalid\", status: \"error\", answer: \"Servicio de integración no disponible; no se reintentó la operación.\", evidence: [], proposed_operation: null, analysis: null, error: {code: \"DEPENDENCY_UNAVAILABLE\", message: \"Servicio de integración no disponible\", retryable: true, details: {} } } }}",
+        "options": {
+          "responseCode": "={{ $json.http_status || 503 }}"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Entrada chat": {
+      "main": [
+        [
+          {
+            "node": "Validar y recuperar memoria",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar y recuperar memoria": {
+      "main": [
+        [
+          {
+            "node": "Entrada finalizada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Entrada finalizada": {
+      "main": [
+        [
+          {
+            "node": "Razonar con modelo",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respuesta chat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Razonar con modelo": {
+      "main": [
+        [
+          {
+            "node": "Solicita herramientas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Solicita herramientas": {
+      "main": [
+        [
+          {
+            "node": "Ejecutar herramientas permitidas",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respuesta chat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ejecutar herramientas permitidas": {
+      "main": [
+        [
+          {
+            "node": "Continuar ciclo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Continuar ciclo": {
+      "main": [
+        [
+          {
+            "node": "Razonar con modelo",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respuesta chat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Entrada confirmacion": {
+      "main": [
+        [
+          {
+            "node": "Confirmar fuera del modelo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Confirmar fuera del modelo": {
+      "main": [
+        [
+          {
+            "node": "Respuesta confirmacion",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Entrada analisis": {
+      "main": [
+        [
+          {
+            "node": "Recuperar snapshot",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recuperar snapshot": {
+      "main": [
+        [
+          {
+            "node": "Respuesta analisis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "executionTimeout": 240,
+    "saveExecutionProgress": false,
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "saveManualExecutions": false
+  },
+  "pinData": {}
+}

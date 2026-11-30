@@ -1,0 +1,250 @@
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "consultar_lote",
+      "description": "Consultar cantidades, particiones, ubicaciones y asignaciones reales por lot_id. Solo lectura. No inventar IDs ni cifras.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "lot_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          }
+        },
+        "required": [
+          "lot_id"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "consultar_pedidos_afectados",
+      "description": "Consultar fechas y estado de pedidos asignados al lote antes de explicar su impacto. Solo lectura.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "lot_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          }
+        },
+        "required": [
+          "lot_id"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "buscar_lotes_disponibles",
+      "description": "Consultar alternativas conformes y libres de la MISMA referencia. Solo lectura; no reasigna ni autoriza sustitución.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "reference_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          }
+        },
+        "required": [
+          "reference_id"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "consultar_ubicaciones",
+      "description": "Listar ubicaciones de cuarentena activas para preparar un bloqueo. Solo lectura; no inventar destinos.",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "consultar_procedimiento",
+      "description": "Recuperar un procedimiento vigente con pasos, roles y versión. IDs disponibles: PROC-FISURAS, PROC-BLOQUEO, PROC-CUARENTENA, PROC-SUSTITUTOS, PROC-ESCALAMIENTO, PROC-LIBERACION. Si no existe, escalar; nunca inventar reglas.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "procedure_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          }
+        },
+        "required": [
+          "procedure_id"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "preparar_bloqueo",
+      "description": "Preparar propuesta, NO ejecutarla. Solo tras cantidad y alcance explícitos del usuario, lectura ACTUAL del lote y procedimiento. Requiere rol quality. No existe herramienta para confirmar. No usar ante cantidad ambigua ni para unidades libres en esta versión.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "lot_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "allocation_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "source_partition_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "target_location_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 500
+          },
+          "expected_lot_version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "expected_partition_version": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "lot_id",
+          "allocation_id",
+          "source_partition_id",
+          "target_location_id",
+          "quantity",
+          "reason",
+          "expected_lot_version",
+          "expected_partition_version"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "preparar_reprogramacion",
+      "description": "Preparar, NO ejecutar, una nueva fecha de despacho solicitada explícitamente por logística. Consultar pedido antes. Fechas ISO8601 con zona, futura y fin posterior. notify indica si el usuario solicita aviso por Telegram al destinatario configurado. No inventar fecha, duración ni avisos.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "order_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "start_at": {
+            "type": "string"
+          },
+          "end_at": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 500
+          },
+          "expected_version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "notify": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "order_id",
+          "start_at",
+          "end_at",
+          "reason",
+          "expected_version",
+          "notify"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "analizar_calidad",
+      "description": "Calcular estadísticas REALES de la DB con código, solo lectura de inventario. Ámbitos lot, reference, supplier, fabrication, shipment. Aclarar procedencia y período/etapa. Si no se dan fechas, declarar todo el historial. No inventar cifras, causalidad ni comparadores; transmitir todas las advertencias.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "target_type": {
+            "type": "string",
+            "enum": [
+              "lot",
+              "reference",
+              "supplier",
+              "fabrication",
+              "shipment"
+            ]
+          },
+          "target_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "stage": {
+            "type": "string",
+            "enum": [
+              "incoming",
+              "in_process",
+              "pre_dispatch",
+              "post_dispatch"
+            ]
+          },
+          "start_at": {
+            "type": "string"
+          },
+          "end_at": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "target_type",
+          "target_id"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+]

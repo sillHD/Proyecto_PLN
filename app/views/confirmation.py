@@ -16,12 +16,14 @@ def mostrar_confirmacion(proposal, conversation, session_id):
         return
     oid=proposal['operation_id']
     entry=conversation.get('operations',{}).get(oid)
-    st.subheader('Propuesta de bloqueo parcial')
-    st.caption('Simulación de UI · No modifica la DB')
+    logistics=proposal['type']=='reprogram_dispatch'
+    st.subheader('Propuesta de reprogramación' if logistics else 'Propuesta de bloqueo parcial')
+    st.caption('Simulación de UI · No modifica la DB' if CONFIG.app_mode=='fixture' else 'Operación real · Se guardará solo después de confirmar')
     st.write('Operación:',oid)
     for name, value in target_rows(proposal):
         st.write(name+':',value)
-    st.write('Cantidad:',proposal['quantity'],proposal['unit'])
+    if not logistics:
+        st.write('Cantidad:',proposal['quantity'],proposal['unit'])
     st.write('Motivo:',proposal['reason'])
     st.write('Versiones esperadas:',proposal['expected_versions'])
     st.write('Vigencia:',fecha(proposal['expires_at']))
@@ -31,7 +33,7 @@ def mostrar_confirmacion(proposal, conversation, session_id):
         st.warning(f'Efecto previsto: reposición de {replacement} {proposal["unit"]}.')
     else:
         st.caption('Reposición e impacto en pedidos: sin datos en la propuesta.')
-    if CONFIG.app_mode != 'fixture' or entry is None:
+    if entry is None:
         st.warning('Vista previa de solo lectura. Confirmación no habilitada.')
         return
     if entry['status']!='pending':
@@ -44,14 +46,14 @@ def mostrar_confirmacion(proposal, conversation, session_id):
     if datetime.fromisoformat(proposal['expires_at']) <= datetime.now(timezone.utc):
         st.error('Propuesta vencida. Solicita una nueva.')
         return
-    if conversation.get('held',0):
+    if CONFIG.app_mode=='fixture' and not logistics and conversation.get('held',0):
         st.warning('Ya existe un bloqueo simulado aplicado. Esta propuesta no puede ejecutarse.')
         return
     with st.form('confirm_'+oid):
         checked=st.checkbox('He revisado los datos y autorizo esta propuesta.')
         c1,c2=st.columns(2)
         cancel=c1.form_submit_button('Cancelar propuesta')
-        submit=c2.form_submit_button('Confirmar bloqueo',type='primary')
+        submit=c2.form_submit_button('Confirmar reprogramación' if logistics else 'Confirmar bloqueo',type='primary')
     if cancel:
         entry['status']='cancelada'
         st.rerun()
@@ -62,7 +64,8 @@ def mostrar_confirmacion(proposal, conversation, session_id):
         entry['status']='procesando'
         result=confirmar_operacion(session_id,proposal,entry['key'],entry['scenario'])
         entry['result']=result
-        entry['status']='confirmada (simulada)' if result['status']=='ok' else 'rechazada (simulada)'
-        if result['status']=='ok':
+        suffix=' (simulada)' if CONFIG.app_mode=='fixture' else ''
+        entry['status']=('confirmada' if result['status']=='ok' else 'parcial' if result['status']=='partial' else 'rechazada')+suffix
+        if result['status']=='ok' and CONFIG.app_mode=='fixture':
             conversation['held']=result['evidence'][0]['data']['held_quantity']
         st.rerun()

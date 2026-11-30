@@ -63,3 +63,9 @@ La ampliación conserva el primer hito y el presupuesto; no exige datos externos
 
 ## Interoperabilidad entre integrantes
 Los parámetros comunes se fijan en [INTEGRACION_EQUIPO.md](docs/INTEGRACION_EQUIPO.md). La estructura antes sugerida se concreta allí: backend de Julián, app de Daniela, n8n/infra de Ismael y contracts compartidos. Antes de implementar consumidores incompatibles, cerrar T20 con esquemas/fixtures, runtime, autenticación y prueba de contrato. No duplicar reglas ni cálculos.
+
+## Decisiones implementadas en integración de Ismael
+Python 3.11.18 común y requirements.lock. n8n 2.49.9 usa un ciclo explícito de nodos HTTP/IF; no usa el nodo visual AI Agent. El servicio infra/gateway aporta adaptador de modelo, memoria persistente, evidencia y presupuesto, mientras n8n dirige la alternancia modelo-herramientas y coordina la confirmación separada.
+DB de dominio y DB de memoria/consumo son archivos/volúmenes diferentes. La nueva migración 006 añade propuestas de reprogramación y outbox, sin editar migraciones previas. El inventario y la fecha original se preservan.
+Identidad provisional: X-Actor-Token verificado contra registro de servidor, más credenciales internas distintas. No hay login corporativo ni expiración automática de tokens de demo; requiere revisión T20.
+Canales elegidos: Google Calendar y Telegram. Telegram sin idempotencia de cliente exige estado unknown ante resultado incierto y reconciliación manual; no se promete entrega exactamente una vez. Detalle y límites en [n8n/README.md](n8n/README.md).

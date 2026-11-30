@@ -5,7 +5,7 @@ Leer README.md, SPEC.md, PLAN.md y TASKS.md antes de modificar el proyecto.
 Proyecto del equipo Julián, Daniela e Ismael. Datos propios ficticios; no utilizar datos personales reales ni copiar el antiguo proyecto HVAC como si fuera la nueva implementación.
 
 ## Estado y ejecución
-Solo existe documentación inicial. No hay aún comandos de ejecución validados, aplicación, DB o despliegue. Al implementarlos, actualizar README y este archivo con comandos realmente ejecutados.
+Existen backend, Streamlit, contratos v1, soporte de integración y workflow n8n. Leer n8n/README.md y evidencias/ismael/IMPLEMENTACION_V1.md para comandos probados y límites. No hay validación pagada de DeepSeek, envío real de Telegram, evento real de Google ni build Docker verificado.
 Comprobar git status antes de trabajar; preservar cambios ajenos.
 
 ## Reglas
@@ -44,4 +44,14 @@ No inventar tolerancias, normas, causas raíz o significancia. Explicar asociaci
 Análisis es solo lectura y no bloquea productos ni envía notificaciones. Mantener presupuesto y primer hito. Criterios CA-15 a CA-18 y tareas T17 a T19.
 
 ## Integración obligatoria
-Antes de implementar, leer docs/INTEGRACION_EQUIPO.md y la sección de compatibilidad de la guía personal. Usar un contrato v1 compartido, no variantes locales. T20 debe materializar esquemas, fixtures, autenticación y entorno reproducible; los ejemplos del acuerdo aún no acreditan servicios operativos. Respetar propiedad de carpetas, coordinar archivos compartidos y comprobar productor/consumidor reales. No asumir que session_id o role libre autentican a alguien.
+Antes de implementar, leer docs/INTEGRACION_EQUIPO.md y la sección de compatibilidad de la guía personal. Usar un contrato v1 compartido, no variantes locales. T20 ya tiene una base ejecutable en contracts/v1 y autenticación de demostración; todavía requiere revisión conjunta de identidad y aceptación final. No cambiar contratos unilateralmente. Respetar propiedad de carpetas, coordinar archivos compartidos y comprobar productor/consumidor reales. No asumir que session_id o role libre autentican a alguien.
+
+## Comandos de verificación existentes
+Python 3.11.18, instalar requirements.lock. Ejecutar:
+- python -m unittest discover -s tests/domain -p 'test_t*.py' -v
+- python -m unittest discover -s tests/workflows -v
+- python -m unittest discover -s tests/contracts -v
+- APP_MODE=fixture python -m pytest tests/ui -q
+- python tests/integration/smoke_backend.py
+- Con N8N_BIN configurado: python tests/integration/run_n8n_smoke.py
+No ejecutar este último contra una instancia ajena: crea su propia instancia temporal y modelo simulado. n8n/README.md contiene pasos de Compose aún no verificados en Docker. No consumir crédito ni enviar mensajes reales para validar CI. Google Calendar y Telegram sustituyen los proveedores antes pendientes.

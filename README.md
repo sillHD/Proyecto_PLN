@@ -5,7 +5,7 @@ Proyecto final de PLN de Julián, Daniela e Ismael.
 Asistente agéntico para el sector metalmecánico: consulta y actualización de inventario de piezas terminadas, guía operativa, coordinación de pedidos/despachos y análisis estadístico de calidad por lote, referencia o envío.
 
 ## Estado
-Repositorio inicializado. La documentación de arranque define el alcance; la aplicación, base de datos, workflow y conexiones externas aún deben implementarse y verificarse. No hay despliegue activo.
+Hay backend SQLite con migraciones y operaciones confirmadas, interfaz Streamlit, contratos v1 y workflow n8n. Se verificó el recorrido con n8n real y modelo simulado; DeepSeek, Google Calendar y Telegram reales requieren credenciales y prueba autorizada. No hay despliegue público activo.
 
 ## Caso central
 > El lote L-025 tiene fisuras y se iba a usar para el pedido de mañana. ¿Qué hacemos?
@@ -27,7 +27,7 @@ El agente consulta inventario, asignaciones, pedidos y procedimientos; aclara la
 ## Próximo paso
 Leer SPEC.md, PLAN.md, TASKS.md y AGENTS.md. Ejecutar el encargo de CODEX_START.md para construir el primer flujo completo.
 
-Las instrucciones de ejecución se documentarán con comandos comprobados cuando exista la implementación.
+Arranque e integración: [guía de Ismael](n8n/README.md). Comandos de pruebas verificados allí; Docker Compose queda por ejecutar en un equipo con Docker.
 
 ## Plan general y guías del equipo
 - [Plan general de desarrollo](docs/PLAN_GENERAL.md): fases, arquitectura, dependencias, escenarios y criterios de cierre.
@@ -41,7 +41,15 @@ Las guías describen trabajo asignado y pendiente; no constituyen evidencia de i
 El catálogo de demo incluirá piezas metalmecánicas ficticias (bridas, ejes y soportes) con trazabilidad de materia prima, proveedor, proceso e inspecciones. Los datos seguirán siendo propios y sintéticos.
 El agente podrá atender «Analiza el lote L-025: ¿la no conformidad se relaciona con su procedencia?». Consultará históricos comparables, ejecutará una herramienta estadística de solo lectura y explicará resultados con gráficos en Streamlit.
 Consulta [el alcance analítico](docs/ANALISIS_ESTADISTICO.md): datos requeridos, método descriptivo, límites, pruebas y reparto. Una asociación observada no demuestra causalidad; muestras insuficientes o falta de comparadores se declaran.
-Esta ampliación está especificada, todavía no implementada.
+El productor estadístico T17 de Julián está conectado a la herramienta T19: cálculos reales de la DB, snapshots persistidos y gráficos/descargas en el chat integrado. La narrativa del modelo se probó con proveedor simulado; DeepSeek real sigue pendiente. Las vistas de fixtures no se presentan como resultados del backend.
 
 ## Acuerdos para unir el trabajo
 Leer [INTEGRACION_EQUIPO.md](docs/INTEGRACION_EQUIPO.md): carpetas responsables, contrato v1, identidad, configuración, fixtures, pruebas y entregas. Las tres guías incluyen una lista específica de compatibilidad. T20 concreta los esquemas ejecutables y el entorno antes de unir módulos.
+
+## Entrega de integración de Ismael
+- [Arranque, credenciales e integraciones](n8n/README.md).
+- [Contratos v1 ejecutables](contracts/v1/README.md).
+- [Workflow n8n](n8n/workflow.json), con ciclo modelo-herramientas y confirmación separada.
+- [Evidencia y límites](evidencias/ismael/IMPLEMENTACION_V1.md).
+
+Google Calendar y Telegram son los canales elegidos. IA pagada y escrituras externas están deshabilitadas por defecto. Python común 3.11.18 y dependencias en requirements.lock. No introducir la clave OpenRouter en el chat de la aplicación.

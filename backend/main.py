@@ -162,6 +162,13 @@ register_procedure_routes(app)
 from backend.quality_analysis import register_quality_routes
 register_quality_routes(app)
 
+from backend.logistics import register_logistics
+register_logistics(app)
+
+from backend.integration_reads import register_integration_reads
+register_integration_reads(app)
+
+
 @app.post("/v1/tools/{tool_name}")
 async def tools(tool_name: str, request: Request):
     if tool_name not in ALLOWED_TOOLS:

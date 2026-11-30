@@ -1,0 +1,45 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "request_id": {
+      "pattern": "^[A-Za-z0-9_-]{1,80}$",
+      "title": "Request Id",
+      "type": "string"
+    },
+    "session_id": {
+      "pattern": "^[A-Za-z0-9_-]{1,80}$",
+      "title": "Session Id",
+      "type": "string"
+    },
+    "operation_id": {
+      "pattern": "^[A-Za-z0-9_-]{1,80}$",
+      "title": "Operation Id",
+      "type": "string"
+    },
+    "confirmed": {
+      "const": true,
+      "title": "Confirmed",
+      "type": "boolean"
+    },
+    "idempotency_key": {
+      "pattern": "^[A-Za-z0-9_-]{1,80}$",
+      "title": "Idempotency Key",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema_version",
+    "request_id",
+    "session_id",
+    "operation_id",
+    "confirmed",
+    "idempotency_key"
+  ],
+  "title": "ConfirmRequest",
+  "type": "object"
+}

@@ -1,0 +1,8 @@
+{
+  "schema_version": "1.0",
+  "request_id": "req-demo-002",
+  "session_id": "ses-demo-001",
+  "operation_id": "op-demo-001",
+  "confirmed": true,
+  "idempotency_key": "confirm-demo-001"
+}

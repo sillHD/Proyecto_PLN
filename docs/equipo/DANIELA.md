@@ -13,7 +13,7 @@ Estado: pendiente de implementación.
 - Indicadores y descargas PDF/CSV/Excel según alcance acordado.
 - Fixtures de UI compartidos y evaluación.
 - Evidencias en evidencias/daniela/ y evidencias/integracion/.
-Nombres internos propuestos: app/client.py, app/views/, app/reports/. Acordar antes de usarlos; hoy no existen.
+Estructura existente: app/client.py, app/views/ y app/reports/. Conservarla al integrar.
 
 ## 3. Paso 1 - Prototipo con contrato
 Con Ismael acuerda request de conversación y response con answer/evidence/proposed_operation/request_id.
@@ -159,3 +159,7 @@ Referencia común: [INTEGRACION_EQUIPO.md](../INTEGRACION_EQUIPO.md). Respetar s
 - [ ] Valores exportados coinciden con datos vistos y resultado analítico.
 - [ ] Evidencia distingue pruebas de UI, pruebas integradas y pruebas reales de IA.
 Coordinar archivos raíz y dependencias; mantener main sincronizada sin sobrescribir cambios de los demás.
+
+## 15. Puente de Ismael disponible
+La integración mínima habilita chat y confirmación reales usando N8N_CHAT_URL/N8N_CONFIRM_URL y credencial de usuario en sidebar. Respeta tus fixtures y pruebas; en modo integrado no se muestran vistas ficticias como inventario real. Ver [n8n/README.md](../../n8n/README.md).
+La confirmación reconoce también reprogram_dispatch: fechas, motivo, destinatario y texto en lugar de cantidad. Los resultados partial de Calendar/Telegram deben mostrarse sin reenviar. Las vistas operativas generales todavía necesitan sus endpoints/consumo; El análisis T17 real está conectado al chat; la pestaña dedicada aún conserva su recorrido de fixtures. Coordinar siguientes cambios contra contracts/v1.

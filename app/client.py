@@ -35,11 +35,23 @@ def enviar_http(url, request, headers):
         return failure(rid,'DEPENDENCY_UNAVAILABLE','Error de comunicación HTTP.')
 
 
+def actor_headers():
+    # User-supplied secret stays in this Streamlit session, never in a request body.
+    import streamlit as st
+    token=st.session_state.get('actor_token','').strip()
+    if not token or not token.isascii():
+        return None
+    return {'X-Actor-Token':token}
+
+
 def consultar_agente(message, session_id, *, held=0):
     request=crear_request(message,session_id)
     if CONFIG.app_mode=='fixture':
         return chat(request,held=held)
-    return failure(request['request_id'],'UNAUTHENTICATED','Autenticación T20 pendiente.')
+    headers=actor_headers()
+    if headers is None:
+        return failure(request['request_id'],'UNAUTHENTICATED','Introduce tu credencial de usuario en la barra lateral.')
+    return enviar_http(CONFIG.chat_url,request,headers)
 
 
 def confirmar_operacion(session_id, proposal, idempotency_key, scenario='ok'):
@@ -47,4 +59,7 @@ def confirmar_operacion(session_id, proposal, idempotency_key, scenario='ok'):
                  operation_id=proposal['operation_id'],confirmed=True,idempotency_key=idempotency_key)
     if CONFIG.app_mode=='fixture':
         return confirm(request,proposal,scenario)
-    return failure(request['request_id'],'UNAUTHENTICATED','Autenticación T20 pendiente.')
+    headers=actor_headers()
+    if headers is None:
+        return failure(request['request_id'],'UNAUTHENTICATED','Introduce tu credencial de usuario en la barra lateral.')
+    return enviar_http(CONFIG.confirm_url,request,headers)

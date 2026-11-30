@@ -1,0 +1,27 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "request_id": {
+      "pattern": "^[A-Za-z0-9_-]{1,80}$",
+      "title": "Request Id",
+      "type": "string"
+    },
+    "analysis_id": {
+      "pattern": "^[A-Za-z0-9_-]{1,80}$",
+      "title": "Analysis Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema_version",
+    "request_id",
+    "analysis_id"
+  ],
+  "title": "AnalysisRequest",
+  "type": "object"
+}

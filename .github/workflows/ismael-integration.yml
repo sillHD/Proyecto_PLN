@@ -1,0 +1,29 @@
+name: Ismael - Contratos e integracion
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['infra/**', 'n8n/**', 'contracts/**', 'backend/**', 'db/**', 'app/**', 'tests/**', 'requirements.lock', '.github/workflows/ismael-integration.yml']
+permissions:
+  contents: read
+jobs:
+  contratos-y-servicios:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11.18'}
+      - run: python -m pip install -r requirements.lock
+      - run: python -m pip check
+      - run: python -m unittest discover -s tests/contracts -v
+      - run: python -m unittest discover -s tests/workflows -v
+      - run: python -m unittest discover -s tests/domain -p 'test_t0*.py' -v
+      - run: APP_MODE=fixture python -m pytest tests/ui -q
+      - uses: actions/setup-node@v4
+        with: {node-version: '24.22.3'}
+      - run: npm install --prefix /tmp/bodega-n8n n8n@2.49.9 --no-audit --no-fund
+      - name: n8n real con modelo simulado, sin creditos
+        env:
+          N8N_BIN: /tmp/bodega-n8n/node_modules/.bin/n8n
+        run: python tests/integration/run_n8n_smoke.py

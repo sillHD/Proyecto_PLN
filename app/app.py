@@ -14,6 +14,7 @@ from views.logistics import mostrar_logistica
 from views.dashboard import mostrar_dashboard
 from views.reports import mostrar_reportes
 from views.analytics import mostrar_analisis
+from views.integrated_analysis import mostrar_analisis_integrado
 
 st.set_page_config(page_title='Bodega IA',layout='wide',initial_sidebar_state='expanded')
 inicializar_estado()
@@ -65,7 +66,8 @@ with st.sidebar:
     if CONFIG.app_mode=='fixture':
         st.info('Modo simulado · Datos de prueba')
     else:
-        st.warning('Modo integrado · Autenticación pendiente')
+        st.info('Modo integrado · Inventario persistente')
+        st.text_input('Credencial de usuario',type='password',key='actor_token',on_change=eliminar_historial,help='Credencial asignada por el equipo. No introduzcas claves de OpenRouter.')
     with st.expander('Información del sistema'):
         st.write('Modo:',CONFIG.app_mode,'Contrato:',CONFIG.schema_version,'Timeout:',CONFIG.timeout)
     with st.expander('Información de sesión'):
@@ -95,12 +97,14 @@ def mostrar_respuesta(data,conv):
                 if record.get('procedure_id'):
                     st.write('Procedimiento:',record['procedure_id'],'Versión:',record.get('procedure_version') or 'Sin datos')
                 st.json(record.get('data',{}))
-    if CONFIG.app_mode=='fixture':
-        with st.expander('Respuesta JSON simulada'):
+    if isinstance(data,dict):
+        with st.expander('Respuesta JSON simulada' if CONFIG.app_mode=='fixture' else 'Respuesta JSON del servicio'):
             st.json(data)
         p=data.get('proposed_operation')
         if p and p['operation_id'] in conv['operations']:
             mostrar_confirmacion(p,conv,st.session_state.session_id)
+    if CONFIG.app_mode=='integrated' and data.get('analysis'):
+        mostrar_analisis_integrado(data['analysis'],data.get('answer',''),data.get('request_id',''))
     st.caption('Request ID: '+str(data.get('request_id','')))
 
 st.title(pagina)
@@ -125,7 +129,7 @@ if pagina=='Asistente inteligente':
         with st.spinner('Procesando consulta...'):
             data=consultar_agente(query,st.session_state.session_id,held=conv['held'])
         p=data.get('proposed_operation')
-        if p and CONFIG.app_mode=='fixture':
+        if p:
             for entry in conv['operations'].values():
                 if entry['status']=='pending':
                     entry['status']='sustituida'
@@ -135,7 +139,7 @@ if pagina=='Asistente inteligente':
         st.rerun()
 elif pagina in ('Inventario','Pedidos','Logística','Indicadores','Reportes','Análisis de calidad'):
     if CONFIG.app_mode != 'fixture':
-        st.warning('Consulta integrada pendiente de autenticación y contrato T20. No se muestran datos simulados en este modo.')
+        st.warning('Vista integrada general pendiente de conexión de este módulo. Usa el chat para consultar datos reales. No se muestran fixtures en modo integrado.')
     else:
         {'Inventario':mostrar_inventario,'Pedidos':mostrar_pedidos,'Logística':mostrar_logistica,'Indicadores':mostrar_dashboard,'Reportes':mostrar_reportes,'Análisis de calidad':mostrar_analisis}[pagina](conv)
 else:

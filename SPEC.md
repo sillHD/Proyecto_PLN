@@ -54,7 +54,7 @@ Unidades por referencia/calidad/ubicación; inventario sin ubicación; tiempo de
 Múltiples bodegas, sensores, diagnóstico automático de calidad, ERP, QuickBooks, cambios directos bidireccionales desde calendario y un sistema de entregas no registrado.
 
 ## Decisiones pendientes
-Excel específicamente o alternativa aceptada; proveedor de Calendar; SMS o WhatsApp y destinatarios; procedimientos definitivos del escenario. No inventar aprobación para estas decisiones.
+Excel específicamente o alternativa aceptada, destinatarios de prueba y revisión final de procedimientos/identidad. Google Calendar y Telegram fueron elegidos por el usuario. Configuración de cuentas y prueba real pendientes.
 
 ## Extensión analítica metalmecánica
 Alcance detallado en [ANALISIS_ESTADISTICO.md](docs/ANALISIS_ESTADISTICO.md). Procedencia distingue proveedor de materia prima, lote de materia prima y origen de fabricación. Un envío puede contener varios lotes; su etapa de detección no prueba origen del defecto.

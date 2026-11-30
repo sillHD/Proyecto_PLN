@@ -169,3 +169,7 @@ Referencia común: [INTEGRACION_EQUIPO.md](../INTEGRACION_EQUIPO.md). Estas regl
 - [ ] Se ejecutan rechazo sin permisos, conflicto, duplicado y persistencia.
 - [ ] La entrega incluye commit/configuración/evidencia y no solo una DB local.
 Coordinar turno para editar contratos y docs raíz. Trabajar en main sincronizada; no reemplazar archivos ajenos para resolver conflictos.
+
+## 15. Consumo desde integración de Ismael
+Se mantuvo tu contrato preparar_bloqueo/confirm y se añadieron vistas de solo lectura en backend/integration_reads.py para pedidos, alternativas y cuarentena. La migración nueva 006 agrega reprogramaciones/outbox sin modificar 001-004. Los tests de ciclo de migraciones se actualizaron para esperar esa sexta migración y conservar inventario/bloqueos.
+Ver [evidencia de integración](../../evidencias/ismael/IMPLEMENTACION_V1.md). Las 89 pruebas de dominio, incluida T17, siguen aprobadas localmente. Revisar la extensión logística. T17 ya fue conectado como analizar_calidad contra tu endpoint analisis_calidad; se guardan snapshots fuera de la DB de inventario y se reutilizan los exportadores de UI mediante un adaptador. Revisar juntos el contrato y advertencias.

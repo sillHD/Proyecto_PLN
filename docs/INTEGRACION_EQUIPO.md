@@ -2,7 +2,7 @@
 
 ## 1. Regla general y estado
 Este documento fija la base común para integrar el trabajo de Julián, Daniela e Ismael. Los tres deben leerlo antes de implementar.
-Hoy existen planes, no servicios ejecutables. Rutas, contratos y comandos aquí descritos son objetivos de implementación; no afirmar que ya funcionan.
+Este documento conserva los acuerdos de diseño; la sección 15 indica los componentes ya implementados y probados. No asumir que una ruta objetivo ya funciona si no está en el contrato ejecutable y la evidencia.
 Los acuerdos completan SPEC.md y PLAN.md. No cambian permisos, presupuesto, alcance metalmecánico ni la obligación de confirmar escrituras.
 Ningún integrante crea un contrato alternativo para terminar su parte más rápido. Un cambio compartido se documenta y se comunica a los otros dos antes de usarlo.
 
@@ -199,3 +199,9 @@ Una parte «terminada» no obliga al compañero a renombrar campos o reescribir 
 Cada encargo personal empieza leyendo AGENTS.md, este documento y la guía del responsable.
 Incluir: tarea concreta, rutas propias, contrato v1, fixtures y criterios de cierre. Pedir que no modifique archivos compartidos sin actualizar consumidores/evidencia.
 Si un acuerdo está pendiente, registrarlo en T20 y continuar lo independiente; no inventar decisiones ni integrar todo al final.
+
+## 15. Implementación de referencia de Ismael
+Ya existen esquemas generados, herramientas y ejemplos en [contracts/v1](../contracts/v1/README.md); comandos en [n8n/README.md](../n8n/README.md). Python común 3.11.18 y n8n 2.49.9, dependencias en requirements.lock.
+Se añade el servicio gateway al arranque común: no accede a tablas de inventario; guarda memoria/consumo propios y llama al backend de Julián por HTTP. n8n dirige un ciclo explícito modelo-herramientas con nodos nativos, más ruta separada de confirmación.
+G1/G2 se probaron en n8n real con modelo simulado y consumidor HTTP de Streamlit. Esto no cierra la prueba con DeepSeek real ni todos los CA. Google Calendar y Telegram se implementaron, pero solo se probaron con mocks.
+Autenticación demo definida en el README de contratos. La credencial se introduce en la sesión de Streamlit, no en el prompt; al cambiarla se limpia el historial visual. Revisión conjunta T20 aún pendiente. T17 real se consume con un adaptador y snapshots persistidos; las cifras de la UI integrada salen de la DB.

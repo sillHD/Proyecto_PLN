@@ -1,0 +1,11 @@
+.git
+.venv
+.env
+.env.*
+**/.env
+**/.env.*
+!**/.env.example
+__pycache__
+**/*.sqlite3
+**/*.db
+evidencias/**/capturas

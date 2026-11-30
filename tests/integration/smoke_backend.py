@@ -62,7 +62,7 @@ class SmokeBackendHTTP(unittest.TestCase):
             [sys.executable, "-m", "uvicorn", "backend.main:app", "--host", "127.0.0.1", "--port", str(port)],
             cwd=ROOT, env=self.env, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
         )
-        self.client = httpx.Client(base_url=self.url, timeout=3)
+        self.client = httpx.Client(base_url=self.url, timeout=3, trust_env=False)
         deadline = time.monotonic() + 8
         while time.monotonic() < deadline:
             if self.process.poll() is not None:

@@ -1,0 +1,395 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "request_id",
+    "status",
+    "answer",
+    "evidence",
+    "proposed_operation",
+    "analysis",
+    "error"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "request_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "enum": [
+        "ok",
+        "error",
+        "partial"
+      ]
+    },
+    "answer": {
+      "type": "string"
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "source",
+          "record_id",
+          "updated_at",
+          "version",
+          "data"
+        ]
+      }
+    },
+    "proposed_operation": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "required": [
+            "operation_id",
+            "type",
+            "target",
+            "reason",
+            "before",
+            "after",
+            "expected_versions",
+            "expires_at"
+          ],
+          "properties": {
+            "operation_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "type": {
+              "enum": [
+                "block_quantity",
+                "reprogram_dispatch"
+              ]
+            },
+            "target": {
+              "type": "object"
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            },
+            "before": {
+              "type": "object"
+            },
+            "after": {
+              "type": "object"
+            },
+            "expected_versions": {
+              "type": "object"
+            },
+            "expires_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "quantity": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "unit": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "type": {
+                    "const": "block_quantity"
+                  }
+                }
+              },
+              "then": {
+                "required": [
+                  "quantity",
+                  "unit"
+                ],
+                "properties": {
+                  "target": {
+                    "required": [
+                      "lot_id",
+                      "allocation_id",
+                      "source_partition_id",
+                      "target_location_id"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "type": {
+                    "const": "reprogram_dispatch"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "target": {
+                    "required": [
+                      "order_id"
+                    ]
+                  },
+                  "after": {
+                    "required": [
+                      "scheduled_at",
+                      "end_at",
+                      "notification_recipient",
+                      "notification_text"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "analysis": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "required": [
+            "analysis_id",
+            "snapshot_id",
+            "generated_at",
+            "scope",
+            "target_id",
+            "filters",
+            "metrics",
+            "groups",
+            "series",
+            "defect_types",
+            "warnings",
+            "snapshot_persisted",
+            "demo_only"
+          ],
+          "properties": {
+            "analysis_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "snapshot_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "generated_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "scope": {
+              "type": "object",
+              "required": [
+                "target_type",
+                "target_id"
+              ],
+              "properties": {
+                "target_type": {
+                  "enum": [
+                    "lot",
+                    "reference",
+                    "supplier",
+                    "fabrication",
+                    "shipment"
+                  ]
+                },
+                "target_id": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "target_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "filters": {
+              "type": "object"
+            },
+            "metrics": {
+              "type": "object",
+              "required": [
+                "numerator",
+                "denominator",
+                "defect_rate",
+                "unit"
+              ],
+              "properties": {
+                "numerator": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "denominator": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "defect_rate": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "unit": {
+                  "const": "piece"
+                }
+              }
+            },
+            "groups": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "dimension",
+                  "key",
+                  "numerator",
+                  "denominator",
+                  "rate"
+                ]
+              }
+            },
+            "series": {
+              "type": "array"
+            },
+            "defect_types": {
+              "type": "array"
+            },
+            "warnings": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "message": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            },
+            "snapshot_persisted": {
+              "const": true
+            },
+            "demo_only": {
+              "const": true
+            }
+          }
+        }
+      ]
+    },
+    "error": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "required": [
+            "code",
+            "message",
+            "retryable",
+            "details"
+          ],
+          "properties": {
+            "code": {
+              "type": "string",
+              "minLength": 1
+            },
+            "message": {
+              "type": "string",
+              "minLength": 1
+            },
+            "retryable": {
+              "type": "boolean"
+            },
+            "details": {
+              "type": "object"
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "error"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "error": {
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "details"
+            ],
+            "properties": {
+              "code": {
+                "type": "string",
+                "minLength": 1
+              },
+              "message": {
+                "type": "string",
+                "minLength": 1
+              },
+              "retryable": {
+                "type": "boolean"
+              },
+              "details": {
+                "type": "object"
+              }
+            },
+            "additionalProperties": false
+          },
+          "proposed_operation": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "ok"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "error": {
+            "type": "null"
+          }
+        }
+      }
+    }
+  ]
+}

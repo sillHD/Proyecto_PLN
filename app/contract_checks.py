@@ -8,14 +8,15 @@ def text(v):
     return isinstance(v,str) and bool(v.strip())
 
 def validate_proposal(p):
-    if not isinstance(p,dict) or not all(text(p.get(k)) for k in ('operation_id','type','unit','reason','expires_at')):
+    if not isinstance(p,dict) or not all(text(p.get(k)) for k in ('operation_id','type','reason','expires_at')):
         raise ValueError('Propuesta incompleta')
     if not all(isinstance(p.get(k),dict) for k in ('target','before','after','expected_versions')):
         raise ValueError('Propuesta incompatible')
-    if not text(p['target'].get('lot_id')) or not p['expected_versions']:
+    target_key='order_id' if p['type']=='reprogram_dispatch' else 'lot_id'
+    if not text(p['target'].get(target_key)) or not p['expected_versions']:
         raise ValueError('Objetivo o versiones ausentes')
     q=p.get('quantity')
-    if type(q) is not int or q<=0:
+    if p['type']!='reprogram_dispatch' and (type(q) is not int or q<=0 or not text(p.get('unit'))):
         raise ValueError('Cantidad de piezas inválida')
     if datetime.fromisoformat(p['expires_at']).utcoffset() is None:
         raise ValueError('Vigencia sin zona horaria')
@@ -23,6 +24,8 @@ def validate_proposal(p):
 
 def comparison_rows(p):
     validate_proposal(p)
+    if p['type']=='reprogram_dispatch':
+        return [{'Indicador':k,'Antes':p['before'].get(k,'Sin datos'),'Después':p['after'].get(k,'Sin datos')} for k in dict.fromkeys([*p['before'],*p['after']])]
     return [{'Indicador':label,'Antes':p['before'].get(k) if p['before'].get(k) is not None else 'Sin datos','Después':p['after'].get(k) if p['after'].get(k) is not None else 'Sin datos'} for k,label in LABELS.items() if k in p['before'] or k in p['after']]
 
 def target_rows(p):

@@ -3,7 +3,7 @@
 Construir el agente en n8n y sus integraciones reales. Debe decidir qué consultar y qué aclarar, fundamentar su orientación y preparar acciones que una ruta controlada ejecuta solo tras confirmación.
 Tareas: T01, T08-T09, T10-T12 y colaboración T07,T14-T16.
 Leer [plan general](../PLAN_GENERAL.md), [SPEC](../../SPEC.md), [PLAN](../../PLAN.md) y [TASKS](../../TASKS.md).
-Estado: pendiente; no hay workflow ejecutado ni credenciales configuradas.
+Estado actualizado: implementación y pruebas en la sección 16; credenciales externas y validación con proveedores reales pendientes.
 
 ## 2. Entregables
 - n8n/workflow.json importable y documentado, sin credenciales.
@@ -77,7 +77,7 @@ La preparación y consulta nunca deben provocar una escritura incidental.
 
 ## 9. Paso 7 - Calendar y notificaciones
 Después de T10:
-- Definir proveedor de calendario y canal SMS/WhatsApp con el equipo.
+- Proveedores elegidos por el usuario: Google Calendar y Telegram; configurar cuenta y destinatario de prueba.
 - Usar cuenta/calendario y destinatarios de prueba autorizados.
 - Relacionar event_id con despacho/pedido.
 - Mostrar fecha original, propuesta, zona America/Bogota, motivo, destinatario y texto.
@@ -170,3 +170,8 @@ Referencia común: [INTEGRACION_EQUIPO.md](../INTEGRACION_EQUIPO.md). El workflo
 - [ ] Gráficos/narrativa usan mismo analysis_id/snapshot_id.
 - [ ] Límites de gasto y pruebas simuladas/reales están documentados.
 Trabajar en main; coordinar turno para editar contratos/compose/archivos raíz y sincronizar antes de publicar.
+
+## 16. Entrega de implementación v1
+Código propio en n8n/, infra/gateway/ e infra/, más integración mínima de app y rutas de dominio sin duplicar las operaciones de Julián. Ver [arranque](../../n8n/README.md) y [evidencia](../../evidencias/ismael/IMPLEMENTACION_V1.md).
+El workflow se importó/publicó y se ejecutó en n8n 2.49.9 real con modelo simulado. Se comprobaron memoria, evidencia, confirmación, idempotencia, consumidor HTTP de UI y error de transporte. Los adaptadores de Google Calendar/Telegram se verificaron con mocks; requieren credenciales para prueba real.
+Pendientes: DeepSeek real autorizado, cuentas Google/Telegram, build Docker, revisión conjunta de T17/T19 y T20. No cerrar la entrega académica como integrada con proveedores hasta resolverlos.
