@@ -60,7 +60,7 @@ class TestT02MigrationLifecycle(unittest.TestCase):
             db.execute("UPDATE lots SET version=version+1 WHERE lot_id='L-025'")
             db.commit()
         applied, backup = upgrade_database(self.database)
-        self.assertEqual(applied, ["004_whole_piece_quantities.sql", "005_quality_genealogy.sql", "006_reprogramacion_despacho.sql", "007_analysis_snapshots.sql"])
+        self.assertEqual(applied, ["004_whole_piece_quantities.sql", "005_quality_genealogy.sql", "006_dispatch_reprogramming.sql", "007_analysis_snapshots.sql"])
         self.assertIsNotNone(backup)
         self.assertTrue(backup.is_file())
         with managed_connection(self.database) as db, managed_connection(backup) as before:
@@ -172,7 +172,7 @@ COMMIT;
                 first = client.post(f"/v1/operations/{operation_id}/confirm", json=body, headers=headers)
                 self.assertEqual(first.status_code, 200, first.text)
             applied, backup = upgrade_database(self.database)
-            self.assertEqual(applied, ["004_whole_piece_quantities.sql", "005_quality_genealogy.sql", "006_reprogramacion_despacho.sql", "007_analysis_snapshots.sql"])
+            self.assertEqual(applied, ["004_whole_piece_quantities.sql", "005_quality_genealogy.sql", "006_dispatch_reprogramming.sql", "007_analysis_snapshots.sql"])
             self.assertTrue(backup.is_file())
             with TestClient(app) as client:
                 repeated = client.post(f"/v1/operations/{operation_id}/confirm", json=body, headers=headers)
