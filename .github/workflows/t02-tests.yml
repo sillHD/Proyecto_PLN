@@ -11,6 +11,7 @@ on:
       - "backend/**"
       - "tests/domain/test_t0*.py"
       - ".github/workflows/t02-tests.yml"
+      - "tests/integration/**"
 
 permissions:
   contents: read
@@ -33,3 +34,6 @@ jobs:
 
       - name: Ejecutar pruebas T02 T03 T04
         run: python -m unittest discover -s tests/domain -p 'test_t0*.py' -v
+
+      - name: Verificar servidor HTTP real y persistencia
+        run: python tests/integration/smoke_backend.py
