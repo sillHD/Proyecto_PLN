@@ -1,6 +1,7 @@
 """T03: escenarios ficticios y verificaciones reproducibles sin internet/IA."""
 import importlib.util
 import sqlite3
+from contextlib import closing, contextmanager
 import unittest
 from pathlib import Path
 
@@ -9,6 +10,14 @@ SEED_PATH = ROOT / "data" / "demo" / "seed_demo.py"
 SPEC = importlib.util.spec_from_file_location("t03_seed_demo", SEED_PATH)
 SEED = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(SEED)
+
+
+@contextmanager
+def managed_connection(*args, **kwargs):
+    """Conserva commit/rollback de sqlite3 y cierra la conexion al salir."""
+    with closing(sqlite3.connect(*args, **kwargs)) as conn:
+        with conn:
+            yield conn
 
 
 class TestT03Seed(unittest.TestCase):
@@ -77,7 +86,7 @@ class TestT03Seed(unittest.TestCase):
         self.assertEqual(row, ("unassigned", 2))
 
     def test_carga_reproducible(self):
-        with sqlite3.connect(":memory:") as other:
+        with managed_connection(":memory:") as other:
             SEED.migrate(other)
             SEED.seed(other)
             for table in ("product_references", "lots", "orders", "allocations", "stock_partitions"):

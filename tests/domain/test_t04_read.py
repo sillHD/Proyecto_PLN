@@ -2,6 +2,7 @@
 
 import os
 import sqlite3
+from contextlib import closing, contextmanager
 import tempfile
 import unittest
 from pathlib import Path
@@ -13,11 +14,19 @@ from backend.main import app
 from data.demo.seed_demo import migrate, seed
 
 
+@contextmanager
+def managed_connection(*args, **kwargs):
+    """Conserva commit/rollback de sqlite3 y cierra la conexion al salir."""
+    with closing(sqlite3.connect(*args, **kwargs)) as conn:
+        with conn:
+            yield conn
+
+
 class TestT04Read(unittest.TestCase):
     def setUp(self):
         self.directory = tempfile.TemporaryDirectory()
         database = Path(self.directory.name) / "demo.sqlite3"
-        with sqlite3.connect(database) as connection:
+        with managed_connection(database) as connection:
             migrate(connection)
             seed(connection)
         self.database = database
@@ -90,10 +99,10 @@ class TestT04Read(unittest.TestCase):
         self.assertFalse(missing.exists())
 
     def test_09_consulta_no_modifica_cantidades(self):
-        with sqlite3.connect(self.database) as conn:
+        with managed_connection(self.database) as conn:
             previous = conn.execute("SELECT SUM(quantity) FROM stock_partitions").fetchone()[0]
         self.assertEqual(self.post(headers=self.headers).status_code, 200)
-        with sqlite3.connect(self.database) as conn:
+        with managed_connection(self.database) as conn:
             current = conn.execute("SELECT SUM(quantity) FROM stock_partitions").fetchone()[0]
         self.assertEqual(previous, current)
 
@@ -103,7 +112,7 @@ class TestT04Read(unittest.TestCase):
 
     def test_11_consulta_refleja_bloqueo_parcial_ya_registrado(self):
         # Simula una modificacion previa en una DB de prueba, NO un endpoint de escritura.
-        with sqlite3.connect(self.database) as conn:
+        with managed_connection(self.database) as conn:
             conn.execute("UPDATE stock_partitions SET quantity=25 WHERE partition_id='STK-025-ASIG'")
             conn.execute("INSERT INTO stock_partitions(partition_id,lot_id,location_id,quality_status,allocation_id,quantity,updated_at) VALUES (?,?,?,?,?,?,?)",
                          ("STK-025-HOLD", "L-025", "CUAR-01", "held", "ALLOC-018-025", 5, "2026-11-29T12:00:00Z"))

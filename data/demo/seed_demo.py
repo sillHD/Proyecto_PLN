@@ -12,22 +12,21 @@ El segundo comando sustituye EXCLUSIVAMENTE la DB ficticia con nombre
 import argparse
 import os
 import sqlite3
+from contextlib import closing
 import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 DEMO_FILE = ROOT / "data" / "demo" / "demo_inventory.sqlite3"
-
 DEMO_INSTANT = "2026-11-29T12:00:00Z"
 
 
 def migrate(connection):
-    """Aplica las migraciones versionadas sin reiniciar los datos."""
+    """Aplica migraciones versionadas a la DB de demostracion sin reiniciarla."""
+    # Permite ejecutar directamente `python data/demo/seed_demo.py` desde la raiz.
     import sys
-
     if str(ROOT) not in sys.path:
         sys.path.insert(0, str(ROOT))
-
     from backend.migrate import apply_migrations
     return apply_migrations(connection)
 
@@ -111,7 +110,7 @@ def create_demo_database(database_path, reset_demo=False):
     fd, temporary = tempfile.mkstemp(prefix="t03-seed-", suffix=".sqlite3", dir=target.parent)
     os.close(fd)
     try:
-        with sqlite3.connect(temporary) as connection:
+        with closing(sqlite3.connect(temporary)) as connection:
             migrate(connection)
             seed(connection)
             got = connection.execute(

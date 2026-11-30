@@ -2,12 +2,21 @@
 
 import shutil
 import sqlite3
+from contextlib import closing, contextmanager
 import tempfile
 import unittest
 from pathlib import Path
 
 from backend.migrate import MIGRATIONS_DIR, MigrationError, apply_migrations, upgrade_database
 from data.demo.seed_demo import seed
+
+
+@contextmanager
+def managed_connection(*args, **kwargs):
+    """Conserva commit/rollback de sqlite3 y cierra la conexion al salir."""
+    with closing(sqlite3.connect(*args, **kwargs)) as conn:
+        with conn:
+            yield conn
 
 
 class TestT02MigrationLifecycle(unittest.TestCase):
@@ -33,7 +42,7 @@ class TestT02MigrationLifecycle(unittest.TestCase):
         applied, backup = upgrade_database(self.database, create=True)
         self.assertEqual(len(applied), 4)
         self.assertIsNone(backup)
-        with sqlite3.connect(self.database) as db:
+        with managed_connection(self.database) as db:
             self.assertEqual(db.execute("SELECT COUNT(*) FROM schema_migrations").fetchone()[0], 4)
 
     def test_02_repetir_no_reaplica_ni_genera_backup(self):
@@ -46,7 +55,7 @@ class TestT02MigrationLifecycle(unittest.TestCase):
     def test_03_upgrade_respalda_y_conserva_datos(self):
         old_dir = self.older_scripts()
         upgrade_database(self.database, create=True, directory=old_dir)
-        with sqlite3.connect(self.database) as db:
+        with managed_connection(self.database) as db:
             seed(db)
             db.execute("UPDATE lots SET version=version+1 WHERE lot_id='L-025'")
             db.commit()
@@ -54,7 +63,7 @@ class TestT02MigrationLifecycle(unittest.TestCase):
         self.assertEqual(applied, ["004_whole_piece_quantities.sql"])
         self.assertIsNotNone(backup)
         self.assertTrue(backup.is_file())
-        with sqlite3.connect(self.database) as db, sqlite3.connect(backup) as before:
+        with managed_connection(self.database) as db, managed_connection(backup) as before:
             self.assertEqual(db.execute("SELECT SUM(quantity) FROM stock_partitions WHERE lot_id='L-025'").fetchone()[0], 40)
             self.assertEqual(db.execute("SELECT version FROM lots WHERE lot_id='L-025'").fetchone()[0], 2)
             self.assertEqual(before.execute("SELECT SUM(quantity) FROM stock_partitions WHERE lot_id='L-025'").fetchone()[0], 40)
@@ -62,7 +71,7 @@ class TestT02MigrationLifecycle(unittest.TestCase):
             self.assertEqual(db.execute("SELECT COUNT(*) FROM schema_migrations").fetchone()[0], 4)
 
     def test_04_cantidad_fraccionaria_rechazada_al_insertar_y_actualizar(self):
-        with sqlite3.connect(":memory:") as db:
+        with managed_connection(":memory:") as db:
             apply_migrations(db)
             seed(db)
             for statement in (
@@ -80,13 +89,13 @@ class TestT02MigrationLifecycle(unittest.TestCase):
     def test_05_inventario_fraccionario_preexistente_bloquea_actualizacion_sin_perder_datos(self):
         old_dir = self.older_scripts()
         upgrade_database(self.database, create=True, directory=old_dir)
-        with sqlite3.connect(self.database) as db:
+        with managed_connection(self.database) as db:
             seed(db)
             db.execute("UPDATE stock_partitions SET quantity=10.5 WHERE partition_id='STK-025-LIBRE'")
             db.commit()
         with self.assertRaises(sqlite3.IntegrityError):
             upgrade_database(self.database)
-        with sqlite3.connect(self.database) as db:
+        with managed_connection(self.database) as db:
             self.assertEqual(db.execute("SELECT quantity FROM stock_partitions WHERE partition_id='STK-025-LIBRE'").fetchone()[0], 10.5)
             self.assertEqual(db.execute("SELECT COUNT(*) FROM schema_migrations").fetchone()[0], 3)
             self.assertEqual(db.execute("SELECT COUNT(*) FROM sqlite_master WHERE type='trigger' AND name='t04_stock_insert_int'").fetchone()[0], 0)
@@ -99,18 +108,18 @@ class TestT02MigrationLifecycle(unittest.TestCase):
         original.write_text(original.read_text(encoding="utf-8") + "\n-- alterado\n", encoding="utf-8")
         with self.assertRaisesRegex(MigrationError, "alterada"):
             upgrade_database(self.database, directory=copy)
-        with sqlite3.connect(self.database) as db:
+        with managed_connection(self.database) as db:
             self.assertEqual(db.execute("SELECT COUNT(*) FROM schema_migrations").fetchone()[0], 3)
 
     def test_07_no_alterar_una_base_antigua_sin_historial(self):
-        with sqlite3.connect(self.database) as db:
+        with managed_connection(self.database) as db:
             for name in ("001_initial.sql", "002_quantity_guards.sql", "003_confirmed_operations.sql"):
                 db.executescript((MIGRATIONS_DIR / name).read_text(encoding="utf-8"))
             db.execute("INSERT INTO product_references(reference_id,name) VALUES ('REF-LEGACY','Pieza antigua')")
             db.commit()
         with self.assertRaisesRegex(MigrationError, "historial"):
             upgrade_database(self.database)
-        with sqlite3.connect(self.database) as db:
+        with managed_connection(self.database) as db:
             self.assertEqual(db.execute("SELECT name FROM product_references WHERE reference_id='REF-LEGACY'").fetchone()[0], "Pieza antigua")
             self.assertEqual(db.execute("SELECT COUNT(*) FROM sqlite_master WHERE name='schema_migrations'").fetchone()[0], 0)
 
@@ -123,7 +132,7 @@ CREATE TABLE prueba_que_no_debe_quedar (id INTEGER);
 INSERT INTO tabla_que_no_existe VALUES (1);
 COMMIT;
 """, encoding="utf-8")
-        with sqlite3.connect(":memory:") as db:
+        with managed_connection(":memory:") as db:
             with self.assertRaises(sqlite3.OperationalError):
                 apply_migrations(db, directory=copy)
             self.assertEqual(db.execute("SELECT COUNT(*) FROM schema_migrations").fetchone()[0], 3)
@@ -139,7 +148,7 @@ COMMIT;
 
         old_dir = self.older_scripts()
         upgrade_database(self.database, create=True, directory=old_dir)
-        with sqlite3.connect(self.database) as db:
+        with managed_connection(self.database) as db:
             seed(db)
         headers = {"Authorization": "Bearer test-service", "X-Actor-Token": "test-quality"}
         env = {
@@ -169,7 +178,7 @@ COMMIT;
                 repeated = client.post(f"/v1/operations/{operation_id}/confirm", json=body, headers=headers)
                 self.assertEqual(repeated.status_code, 200, repeated.text)
                 self.assertEqual(repeated.json(), first.json())
-        with sqlite3.connect(self.database) as db:
+        with managed_connection(self.database) as db:
             self.assertEqual(db.execute("SELECT COUNT(*) FROM inventory_movements").fetchone()[0], 1)
             self.assertEqual(db.execute("SELECT COUNT(*) FROM audit_events").fetchone()[0], 1)
             self.assertEqual(db.execute("SELECT COUNT(*) FROM operation_idempotency").fetchone()[0], 1)
@@ -177,7 +186,7 @@ COMMIT;
 
     def test_09_seed_usa_historial_compartido(self):
         from data.demo.seed_demo import migrate
-        with sqlite3.connect(":memory:") as db:
+        with managed_connection(":memory:") as db:
             self.assertEqual(len(migrate(db)), 4)
             seed(db)
             self.assertEqual(migrate(db), [])
