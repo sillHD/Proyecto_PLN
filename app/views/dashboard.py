@@ -1,3 +1,4 @@
+from views.presentation import display_rows, horizontal_chart, fecha
 """Indicadores provisionales del fixture; no consulta la base de datos."""
 from datetime import datetime
 from zoneinfo import ZoneInfo
@@ -47,12 +48,12 @@ def mostrar_dashboard(conv):
         conv['report_signature']=signature
     s=conv['report_snapshot']
     st.caption(s['scope']+' · '+s['period'])
-    st.caption('Generado: '+s['generated_at']+' · Corte del dominio: sin datos')
+    st.caption('Generado: '+fecha(s['generated_at'])+' · Corte del dominio: sin datos')
     for c,m in zip(st.columns(4),s['metrics'][:4]): c.metric(m['indicador'],display_value(m))
     if s['rows']:
         df=pd.DataFrame([{'Calidad':{'conforming':'Conforme','held':'Retenida'}[r['quality_status']],'Piezas':r['quantity']} for r in s['rows']])
-        st.bar_chart(df,x='Calidad',y='Piezas',height=230)
-        st.dataframe(s['rows'],hide_index=True)
+        horizontal_chart(df.to_dict('records'),'Calidad','Piezas')
+        st.dataframe(display_rows(s['rows']),hide_index=True)
     else: st.info('No hay coincidencias.')
     st.table([{'Indicador':m['indicador'],'Valor':display_value(m),'Fórmula':m['formula'],'Denominador':m['denominador'] if m['denominador'] is not None else 'Sin datos'} for m in s['metrics']])
     for w in s['warnings']: st.caption(w)

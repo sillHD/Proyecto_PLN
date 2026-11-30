@@ -1,5 +1,6 @@
 """Vista de inventario: consume el mismo fixture que el chat."""
 from fixtures import balances
+from views.presentation import horizontal_chart
 
 
 def inventory_rows(held):
@@ -28,7 +29,7 @@ def mostrar_inventario(conv):
     st.subheader('Distribución del lote L-025')
     import pandas as pd
     chart = pd.DataFrame({'Estado':['Asignadas utilizables','Libres','Retenidas'],'Piezas':[b['assigned_quantity'],b['free_quantity'],b['held_quantity']]})
-    st.bar_chart(chart,x='Estado',y='Piezas',height=230)
+    horizontal_chart(chart.to_dict('records'),'Estado','Piezas')
     st.caption('Las tarjetas y el gráfico muestran el lote completo de demostración; los filtros siguientes afectan solo la tabla.')
     c1,c2 = st.columns(2)
     lot = c1.text_input('Lote', key='inv_lot')

@@ -1,3 +1,4 @@
+from views.presentation import display_rows, fecha
 from reports.csv_report import csv_bytes
 from reports.excel_report import excel_bytes
 from reports.pdf_report import pdf_bytes
@@ -17,9 +18,9 @@ def mostrar_reportes(conv):
     s=conv.get('report_snapshot')
     if s is None or conv.get('report_signature',(None,))[0]!=conv['held']:
         st.info('Abre Indicadores para generar un resultado actualizado antes de exportar.'); return
-    st.caption('Mismo resultado congelado de Indicadores · '+s['generated_at'])
-    st.write(s['scope'],s['period']); st.write(s['filters'])
+    st.caption('Mismo resultado congelado de Indicadores · '+fecha(s['generated_at']))
+    st.write(s['scope'],s['period']); st.table(display_rows([s['filters']]))
     st.table([{'Indicador':m['indicador'],'Valor':display_value(m)} for m in s['metrics']])
-    st.dataframe(s['rows'],hide_index=True)
+    st.dataframe(display_rows(s['rows']),hide_index=True)
     for w in s['warnings']: st.caption(w)
     downloads(s)

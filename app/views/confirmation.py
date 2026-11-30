@@ -1,3 +1,4 @@
+from views.presentation import fecha
 import streamlit as st
 from datetime import datetime, timezone
 from client import confirmar_operacion
@@ -15,7 +16,7 @@ def mostrar_confirmacion(proposal, conversation, session_id):
     st.write('Cantidad:',proposal['quantity'],proposal['unit'])
     st.write('Motivo:',proposal['reason'])
     st.write('Versiones esperadas:',proposal['expected_versions'])
-    st.write('Vigencia:',proposal['expires_at'])
+    st.write('Vigencia:',fecha(proposal['expires_at']))
     st.table([{'Indicador':label,'Antes':proposal['before'][key],'Después':proposal['after'][key]} for key,label in LABELS.items()])
     st.warning('Efecto previsto: reponer cinco piezas del pedido P-018.')
     if entry['status']!='pending':

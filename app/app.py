@@ -1,3 +1,4 @@
+from views.presentation import fecha
 import streamlit as st
 from uuid import uuid4
 from config import CONFIG
@@ -75,7 +76,7 @@ with st.sidebar:
         st.caption('Historial temporal; conversaciones fijadas y activa protegidas.')
         if st.button('Eliminar todo el historial'):
             confirmar_historial()
-    st.caption('Universidad Nacional de Colombia · Sede Manizales · V0.8')
+    st.caption('Universidad Nacional de Colombia · Sede Manizales · V0.9.1')
 
 
 def mostrar_respuesta(data,conv):
@@ -90,7 +91,7 @@ def mostrar_respuesta(data,conv):
         with st.expander('Evidencia y registros consultados'):
             for record in data['evidence']:
                 st.write('Fuente:',record.get('source'),'Identificador:',record.get('record_id'))
-                st.write('Actualización:',record.get('updated_at'),'Versión:',record.get('version'))
+                st.write('Actualización:',fecha(record.get('updated_at')),'Versión:',record.get('version'))
                 st.json(record.get('data',{}))
     if CONFIG.app_mode=='fixture':
         with st.expander('Respuesta JSON simulada'):
