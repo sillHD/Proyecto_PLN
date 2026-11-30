@@ -26,7 +26,9 @@ def mostrar_inventario(conv):
                              ['physical_quantity','conforming_quantity','held_quantity','free_quantity']):
         c.metric(label, f"{b[key]} piezas")
     st.subheader('Distribución del lote L-025')
-    st.bar_chart({'Asignadas utilizables': [b['assigned_quantity']], 'Libres': [b['free_quantity']], 'Retenidas': [b['held_quantity']]}, stack=True)
+    import pandas as pd
+    chart = pd.DataFrame({'Estado':['Asignadas utilizables','Libres','Retenidas'],'Piezas':[b['assigned_quantity'],b['free_quantity'],b['held_quantity']]})
+    st.bar_chart(chart,x='Estado',y='Piezas',height=230)
     st.caption('Las tarjetas y el gráfico muestran el lote completo de demostración; los filtros siguientes afectan solo la tabla.')
     c1,c2 = st.columns(2)
     lot = c1.text_input('Lote', key='inv_lot')

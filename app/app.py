@@ -10,8 +10,10 @@ from views.confirmation import mostrar_confirmacion
 from views.inventory import mostrar_inventario
 from views.orders import mostrar_pedidos
 from views.logistics import mostrar_logistica
+from views.dashboard import mostrar_dashboard
+from views.reports import mostrar_reportes
 
-st.set_page_config(page_title='Bodega IA',page_icon='🏭',layout='wide',initial_sidebar_state='expanded')
+st.set_page_config(page_title='Bodega IA',layout='wide',initial_sidebar_state='expanded')
 inicializar_estado()
 
 @st.dialog('Eliminar conversación')
@@ -72,7 +74,7 @@ with st.sidebar:
         st.caption('Historial temporal; conversaciones fijadas y activa protegidas.')
         if st.button('Eliminar todo el historial'):
             confirmar_historial()
-    st.caption('Universidad Nacional de Colombia · Sede Manizales · V0.6')
+    st.caption('Universidad Nacional de Colombia · Sede Manizales · V0.7')
 
 
 def mostrar_respuesta(data,conv):
@@ -127,10 +129,10 @@ if pagina=='Asistente inteligente':
             conv['operations'][p['operation_id']]={'status':'pending','key':str(uuid4()),'scenario':scenario}
         agregar_mensaje('assistant',data)
         st.rerun()
-elif pagina in ('Inventario','Pedidos','Logística'):
+elif pagina in ('Inventario','Pedidos','Logística','Indicadores','Reportes'):
     if CONFIG.app_mode != 'fixture':
         st.warning('Consulta integrada pendiente de autenticación y contrato T20. No se muestran datos simulados en este modo.')
     else:
-        {'Inventario':mostrar_inventario,'Pedidos':mostrar_pedidos,'Logística':mostrar_logistica}[pagina](conv)
+        {'Inventario':mostrar_inventario,'Pedidos':mostrar_pedidos,'Logística':mostrar_logistica,'Indicadores':mostrar_dashboard,'Reportes':mostrar_reportes}[pagina](conv)
 else:
     st.info(f'El módulo {pagina} está pendiente de implementación.')
