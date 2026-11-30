@@ -1,0 +1,128 @@
+import streamlit as st
+from uuid import uuid4
+from config import CONFIG
+from state import (inicializar_estado,nueva_conversacion,seleccionar_conversacion,
+                   conversacion_actual,agregar_mensaje,listar_conversaciones,
+                   fijar_conversacion,eliminar_conversacion,eliminar_historial,
+                   RETENTION_DAYS,MAX_CONVERSATIONS)
+from client import consultar_agente
+from views.confirmation import mostrar_confirmacion
+
+st.set_page_config(page_title='Bodega IA',page_icon='🏭',layout='wide',initial_sidebar_state='expanded')
+inicializar_estado()
+
+@st.dialog('Eliminar conversación')
+def confirmar_eliminacion(sid):
+    st.warning('Eliminar historial visual de esta conversación; no modifica la DB.')
+    c1,c2=st.columns(2)
+    if c1.button('Cancelar'):
+        st.rerun()
+    if c2.button('Eliminar',type='primary'):
+        eliminar_conversacion(sid)
+        st.rerun()
+
+@st.dialog('Eliminar historial')
+def confirmar_historial():
+    st.warning('Se eliminarán todas las conversaciones visuales, incluso las fijadas.')
+    checked=st.checkbox('Confirmo eliminar todo el historial.')
+    if st.button('Eliminar todo',disabled=not checked):
+        eliminar_historial()
+        st.rerun()
+    if st.button('Cancelar'):
+        st.rerun()
+
+with st.sidebar:
+    st.title('Bodega IA')
+    st.caption('Proyecto final de PLN')
+    if st.button('＋ Nueva conversación',width='stretch'):
+        nueva_conversacion()
+        st.session_state['pagina']='Asistente inteligente'
+        st.rerun()
+    st.subheader('Conversaciones')
+    for sid,conv in listar_conversaciones():
+        c1,c2=st.columns([5,1])
+        title=('📌 ' if conv['pinned'] else '')+conv['title']
+        if c1.button(title,key='conv_'+sid,width='stretch',type='primary' if sid==st.session_state.session_id else 'secondary'):
+            seleccionar_conversacion(sid)
+            st.session_state['pagina']='Asistente inteligente'
+            st.rerun()
+        with c2:
+            with st.popover('⋮'):
+                if st.button('Desfijar' if conv['pinned'] else 'Fijar',key='pin_'+sid):
+                    fijar_conversacion(sid)
+                    st.rerun()
+                if st.button('Eliminar',key='del_'+sid):
+                    confirmar_eliminacion(sid)
+    st.divider()
+    pagina=st.radio('Menú principal',['Asistente inteligente','Inventario','Pedidos','Logística','Indicadores','Análisis de calidad','Reportes'],key='pagina')
+    if CONFIG.app_mode=='fixture':
+        st.info('Modo simulado · Datos de prueba')
+    else:
+        st.warning('Modo integrado · Autenticación pendiente')
+    with st.expander('Información del sistema'):
+        st.write('Modo:',CONFIG.app_mode,'Contrato:',CONFIG.schema_version,'Timeout:',CONFIG.timeout)
+    with st.expander('Información de sesión'):
+        st.code(st.session_state.session_id)
+        st.caption('No constituye autenticación.')
+    with st.expander('Configuración del historial'):
+        st.write(f'Retención provisional: {RETENTION_DAYS} días. Límite objetivo: {MAX_CONVERSATIONS}.')
+        st.caption('Historial temporal; conversaciones fijadas y activa protegidas.')
+        if st.button('Eliminar todo el historial'):
+            confirmar_historial()
+    st.caption('Universidad Nacional de Colombia · Sede Manizales · V0.5')
+
+
+def mostrar_respuesta(data,conv):
+    if isinstance(data,str):
+        st.markdown(data)
+        return
+    status=data.get('status')
+    (st.error if status=='error' else st.warning if status=='partial' else st.markdown)(data.get('answer',''))
+    if data.get('error'):
+        st.caption(data['error'].get('code',''))
+    if data.get('evidence'):
+        with st.expander('Evidencia y registros consultados'):
+            for record in data['evidence']:
+                st.write('Fuente:',record.get('source'),'Identificador:',record.get('record_id'))
+                st.write('Actualización:',record.get('updated_at'),'Versión:',record.get('version'))
+                st.json(record.get('data',{}))
+    if CONFIG.app_mode=='fixture':
+        with st.expander('Respuesta JSON simulada'):
+            st.json(data)
+        p=data.get('proposed_operation')
+        if p and p['operation_id'] in conv['operations']:
+            mostrar_confirmacion(p,conv,st.session_state.session_id)
+    st.caption('Request ID: '+str(data.get('request_id','')))
+
+st.title(pagina)
+conv=conversacion_actual()
+conv.setdefault('operations',{})
+conv.setdefault('held',0)
+if pagina=='Asistente inteligente':
+    st.caption('Asistente para la gestión de una bodega metalmecánica')
+    if CONFIG.app_mode=='fixture':
+        with st.expander('Escenarios de prueba S01–S05'):
+            st.write('S01: consulta. S02: aclaración. S03: propuesta de 5 piezas. S04: confirmar S03. S05 permiso / S05 conflicto / S05 vencida: rechazos. Usa una conversación nueva para cada escenario.')
+    for msg in conv['messages']:
+        with st.chat_message(msg['role']):
+            if msg['role']=='assistant':
+                mostrar_respuesta(msg['content'],conv)
+            else:
+                st.markdown(msg['content'])
+    query=st.chat_input('Escribe tu consulta sobre la bodega...')
+    if query and query.strip():
+        query=query.strip()
+        agregar_mensaje('user',query)
+        with st.spinner('Procesando consulta...'):
+            data=consultar_agente(query,st.session_state.session_id,held=conv['held'])
+        p=data.get('proposed_operation')
+        if p and CONFIG.app_mode=='fixture':
+            for entry in conv['operations'].values():
+                if entry['status']=='pending':
+                    entry['status']='sustituida'
+            scenario={'s05 permiso':'forbidden','s05 conflicto':'conflict','s05 vencida':'expired'}.get(query.lower(),'ok')
+            conv['operations'][p['operation_id']]={'status':'pending','key':str(uuid4()),'scenario':scenario}
+        agregar_mensaje('assistant',data)
+        st.rerun()
+else:
+    st.info(f'El módulo {pagina} está pendiente de implementación.')
