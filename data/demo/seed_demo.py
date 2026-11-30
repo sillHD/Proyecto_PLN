@@ -93,7 +93,104 @@ def seed(connection):
                 ("STK-033-RET", "L-033", "CUAR-01", "held", None, 7, DEMO_INSTANT),
             ],
         )
+        # Compatibilidad con pruebas que restauran una base historica (001-003):
+        # los fixtures T17 se cargan solo si la migracion 005 ya existe.
+        if connection.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='quality_suppliers'").fetchone():
+            seed_quality(connection)
 
+
+def seed_quality(connection):
+    """T17: muestras metalmecanicas SINTETICAS. No altera el inventario fisico."""
+    connection.executemany(
+        "INSERT INTO quality_suppliers(supplier_id,name) VALUES (?,?)",
+        [("SUP-A", "Proveedor A DEMO"), ("SUP-B", "Proveedor B DEMO"),
+         ("SUP-C", "Proveedor C DEMO")],
+    )
+    connection.executemany(
+        "INSERT INTO raw_material_batches(material_batch_id,supplier_id,material_code,received_at) VALUES (?,?,?,?)",
+        [("RM-A", "SUP-A", "ACERO-DEMO", "2026-11-18T10:00:00Z"),
+         ("RM-B", "SUP-B", "ACERO-DEMO", "2026-11-19T10:00:00Z"),
+         ("RM-C", "SUP-A", "BARRA-DEMO", "2026-11-20T10:00:00Z"),
+         ("RM-D", "SUP-C", "BARRA-DEMO", "2026-11-21T10:00:00Z")],
+    )
+    connection.executemany(
+        "INSERT INTO fabrication_runs(fabrication_run_id,process_code,shift_code,started_at) VALUES (?,?,?,?)",
+        [("FAB-1", "corte", "dia", "2026-11-20T08:00:00Z"),
+         ("FAB-2", "corte", "noche", "2026-11-22T08:00:00Z"),
+         ("FAB-3", "torneado", "dia", "2026-11-24T08:00:00Z"),
+         ("FAB-4", "torneado", "noche", "2026-11-24T09:00:00Z")],
+    )
+    connection.executemany(
+        "INSERT INTO lot_genealogy(lot_id,material_batch_id,fabrication_run_id) VALUES (?,?,?)",
+        [("L-025", "RM-A", "FAB-1"), ("L-026", "RM-B", "FAB-2"),
+         ("L-027", "RM-A", "FAB-1"), ("L-030", "RM-C", "FAB-3"),
+         ("L-031", "RM-C", "FAB-4"), ("L-031", "RM-D", "FAB-4"),
+         ("L-033", "RM-D", "FAB-4")],
+    )
+    # P-017 es un pedido historico distinto de los pedidos pendientes P-018/P-019.
+    connection.execute(
+        "INSERT INTO orders(order_id,order_status,original_committed_at,scheduled_at) VALUES (?,?,?,?)",
+        ("P-017", "dispatched", "2026-11-27T12:00:00Z", "2026-11-27T12:00:00Z"),
+    )
+    connection.execute(
+        "INSERT INTO order_lines(order_line_id,order_id,reference_id,required_quantity) VALUES (?,?,?,?)",
+        ("LINE-017-1", "P-017", "REF-002", 6),
+    )
+    connection.execute(
+        "INSERT INTO quality_shipments(shipment_id,order_id,shipped_at,shipment_status) VALUES (?,?,?,?)",
+        ("ENV-001", "P-017", "2026-11-27T13:00:00Z", "completed"),
+    )
+    connection.executemany(
+        "INSERT INTO quality_shipment_lines(shipment_line_id,shipment_id,lot_id,shipped_quantity) VALUES (?,?,?,?)",
+        [("ENV-001-030", "ENV-001", "L-030", 4),
+         ("ENV-001-031", "ENV-001", "L-031", 2)],
+    )
+    samples = []
+    for lot, count in (("L-025", 10), ("L-026", 8), ("L-027", 3),
+                       ("L-030", 5), ("L-031", 3)):
+        for number in range(1, count + 1):
+            tag = f"U-{number:03d}"
+            samples.append((f"SM-{lot}-{tag}", lot, tag))
+    connection.executemany(
+        "INSERT INTO quality_samples(sample_id,lot_id,unit_tag) VALUES (?,?,?)", samples,
+    )
+    inspections = []
+    defects = []
+    # Pre-despacho: L-025=2/10, L-026=1/8 (con una reinspeccion),
+    # L-027=2/3, L-030=1/5 y L-031=2/3.
+    bad = {"L-025": {2, 7}, "L-026": {3, 5}, "L-027": {1, 3},
+           "L-030": {4}, "L-031": {1, 2}}
+    for lot, number_of_units in (("L-025", 10), ("L-026", 8),
+                                  ("L-027", 3), ("L-030", 5), ("L-031", 3)):
+        for number in range(1, number_of_units + 1):
+            sid = f"SM-{lot}-U-{number:03d}"
+            iid = f"INSP-{lot}-{number:03d}"
+            outcome = "nonconforming" if number in bad[lot] else "conforming"
+            inspections.append((iid, sid, "pre_dispatch", "2026-11-26T10:00:00Z", outcome, None))
+            if outcome == "nonconforming":
+                defects.append((iid, "fisura" if lot != "L-031" else "marca_superficial"))
+    # La misma pieza puede registrar dos defectos; el numerador NO se duplica.
+    defects.append(("INSP-L-025-002", "rebaba"))
+    # Reinspeccion: una unidad antes no conforme pasa a conforme. Se cuenta una vez.
+    inspections.append(("REINS-L-026-005", "SM-L-026-U-005", "pre_dispatch",
+                        "2026-11-28T10:00:00Z", "conforming", None))
+    # Hallazgos tras envio, separados de los anteriores (sin atribuir causas).
+    inspections.extend([
+        ("POST-L-030-001", "SM-L-030-U-001", "post_dispatch", "2026-11-28T11:00:00Z",
+         "nonconforming", "ENV-001-030"),
+        ("POST-L-030-002", "SM-L-030-U-002", "post_dispatch", "2026-11-28T11:00:00Z",
+         "conforming", "ENV-001-030"),
+        ("POST-L-031-001", "SM-L-031-U-001", "post_dispatch", "2026-11-28T11:00:00Z",
+         "conforming", "ENV-001-031"),
+    ])
+    defects.append(("POST-L-030-001", "fisura"))
+    connection.executemany(
+        "INSERT INTO inspection_events(inspection_id,sample_id,inspection_stage,inspected_at,outcome,shipment_line_id) VALUES (?,?,?,?,?,?)",
+        inspections,
+    )
+    connection.executemany(
+        "INSERT INTO inspection_defects(inspection_id,defect_code) VALUES (?,?)", defects,
+    )
 
 def create_demo_database(database_path, reset_demo=False):
     """Crea o reemplaza solo mediante permiso explicito la DB demo designada.

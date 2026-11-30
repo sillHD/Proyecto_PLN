@@ -152,13 +152,15 @@ def health():
     """Indica que el proceso responde, sin leer ni modificar la DB."""
     return {"status": "ok", "service": "bodega-backend", "schema_version": SCHEMA_VERSION}
 
-from backend.operations import register_routes
 
+from backend.operations import register_routes
 register_routes(app, summarize_lot)
 
 from backend.procedures import register_procedure_routes
 register_procedure_routes(app)
 
+from backend.quality_analysis import register_quality_routes
+register_quality_routes(app)
 
 @app.post("/v1/tools/{tool_name}")
 async def tools(tool_name: str, request: Request):

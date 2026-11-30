@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from backend.migrate import MIGRATIONS_DIR, MigrationError, apply_migrations, upgrade_database
+from backend.migrate import MIGRATIONS_DIR, MigrationError, apply_migrations, upgrade_database, migration_files
 from data.demo.seed_demo import seed
 
 
@@ -40,10 +40,10 @@ class TestT02MigrationLifecycle(unittest.TestCase):
             upgrade_database(self.database)
         self.assertFalse(self.database.exists())
         applied, backup = upgrade_database(self.database, create=True)
-        self.assertEqual(len(applied), 4)
+        self.assertEqual(len(applied), len(migration_files()))
         self.assertIsNone(backup)
         with managed_connection(self.database) as db:
-            self.assertEqual(db.execute("SELECT COUNT(*) FROM schema_migrations").fetchone()[0], 4)
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM schema_migrations").fetchone()[0], len(migration_files()))
 
     def test_02_repetir_no_reaplica_ni_genera_backup(self):
         upgrade_database(self.database, create=True)
@@ -60,7 +60,7 @@ class TestT02MigrationLifecycle(unittest.TestCase):
             db.execute("UPDATE lots SET version=version+1 WHERE lot_id='L-025'")
             db.commit()
         applied, backup = upgrade_database(self.database)
-        self.assertEqual(applied, ["004_whole_piece_quantities.sql"])
+        self.assertEqual(applied, ["004_whole_piece_quantities.sql", "005_quality_genealogy.sql"])
         self.assertIsNotNone(backup)
         self.assertTrue(backup.is_file())
         with managed_connection(self.database) as db, managed_connection(backup) as before:
@@ -68,7 +68,7 @@ class TestT02MigrationLifecycle(unittest.TestCase):
             self.assertEqual(db.execute("SELECT version FROM lots WHERE lot_id='L-025'").fetchone()[0], 2)
             self.assertEqual(before.execute("SELECT SUM(quantity) FROM stock_partitions WHERE lot_id='L-025'").fetchone()[0], 40)
             self.assertEqual(before.execute("SELECT COUNT(*) FROM schema_migrations").fetchone()[0], 3)
-            self.assertEqual(db.execute("SELECT COUNT(*) FROM schema_migrations").fetchone()[0], 4)
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM schema_migrations").fetchone()[0], len(migration_files()))
 
     def test_04_cantidad_fraccionaria_rechazada_al_insertar_y_actualizar(self):
         with managed_connection(":memory:") as db:
@@ -172,7 +172,7 @@ COMMIT;
                 first = client.post(f"/v1/operations/{operation_id}/confirm", json=body, headers=headers)
                 self.assertEqual(first.status_code, 200, first.text)
             applied, backup = upgrade_database(self.database)
-            self.assertEqual(applied, ["004_whole_piece_quantities.sql"])
+            self.assertEqual(applied, ["004_whole_piece_quantities.sql", "005_quality_genealogy.sql"])
             self.assertTrue(backup.is_file())
             with TestClient(app) as client:
                 repeated = client.post(f"/v1/operations/{operation_id}/confirm", json=body, headers=headers)
@@ -187,10 +187,10 @@ COMMIT;
     def test_09_seed_usa_historial_compartido(self):
         from data.demo.seed_demo import migrate
         with managed_connection(":memory:") as db:
-            self.assertEqual(len(migrate(db)), 4)
+            self.assertEqual(len(migrate(db)), len(migration_files()))
             seed(db)
             self.assertEqual(migrate(db), [])
-            self.assertEqual(db.execute("SELECT COUNT(*) FROM schema_migrations").fetchone()[0], 4)
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM schema_migrations").fetchone()[0], len(migration_files()))
 
 
 if __name__ == "__main__":
