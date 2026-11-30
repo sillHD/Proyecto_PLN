@@ -156,6 +156,10 @@ from backend.operations import register_routes
 
 register_routes(app, summarize_lot)
 
+from backend.procedures import register_procedure_routes
+register_procedure_routes(app)
+
+
 @app.post("/v1/tools/{tool_name}")
 async def tools(tool_name: str, request: Request):
     if tool_name not in ALLOWED_TOOLS:
