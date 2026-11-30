@@ -83,3 +83,41 @@ restricciones de integridad, migraciones y pruebas.
 
 ## Tercera ejecución.
 - Exitosa: https://github.com/sillHD/Proyecto_PLN/actions/runs/46316438772/job/141514283250
+
+
+## Verificación acumulada T02, T03 y T04 — 62 pruebas
+
+**Fecha:** 29 de noviembre de 2026
+**Rama:** main
+**Resultado:** exitoso
+
+### Prueba ejecutada
+
+Comando:
+
+`python -m unittest discover -s tests/domain -p 'test_t0*.py' -v`
+
+Resultado:
+
+`Ran 62 tests in 0.812s — OK`
+
+### Funcionalidades verificadas
+
+- Esquema y restricciones de inventario.
+- Migraciones versionadas y conservación de datos.
+- Datos ficticios reproducibles.
+- Consultas HTTP del inventario.
+- Preparación y confirmación de bloqueos.
+- Control de permisos, auditoría e idempotencia.
+
+### Evidencia
+
+[Ver ejecución de GitHub Actions](https://github.com/sillHD/Proyecto_PLN/actions/runs/46329490807/job/141555764135)
+
+### Estado y limitaciones
+
+Las 62 pruebas automáticas finalizaron correctamente.
+Persisten avisos de conexiones SQLite sin cerrar.
+La integración real con n8n y Streamlit sigue pendiente.
+Esta verificación no equivale al cierre de T04 ni de T20.
+
