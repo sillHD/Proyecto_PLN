@@ -2,6 +2,7 @@ from uuid import uuid4
 import requests
 from config import CONFIG
 from fixtures import chat, confirm, failure
+from contract_checks import validate_envelope
 
 
 def crear_request(message, session_id):
@@ -9,16 +10,7 @@ def crear_request(message, session_id):
 
 
 def validar_respuesta(data, request_id):
-    fields={'schema_version','request_id','status','answer','evidence','proposed_operation','analysis','error'}
-    if not isinstance(data,dict) or not fields.issubset(data):
-        raise ValueError('Faltan campos del contrato v1')
-    if data['schema_version']!='1.0' or data['request_id']!=request_id or data['status'] not in ('ok','error','partial'):
-        raise ValueError('Contrato incompatible')
-    if not isinstance(data['answer'],str) or not isinstance(data['evidence'],list):
-        raise ValueError('Tipos incompatibles')
-    if data['status']=='error' and not isinstance(data['error'],dict):
-        raise ValueError('Falta error estructurado')
-    return data
+    return validate_envelope(data, request_id)
 
 
 def enviar_http(url, request, headers):
@@ -30,14 +22,14 @@ def enviar_http(url, request, headers):
         if 300<=r.status_code<400:
             raise ValueError('Redirección')
         data=validar_respuesta(r.json(),rid)
-        if not r.ok and data['status']!='error':
+        if (not 200 <= r.status_code < 300) != (data['status']=='error'):
             raise ValueError('Estado HTTP incompatible')
         return data
     except requests.exceptions.Timeout:
         return failure(rid,'DEPENDENCY_UNAVAILABLE','Tiempo de espera agotado.',True)
     except requests.exceptions.ConnectionError:
         return failure(rid,'DEPENDENCY_UNAVAILABLE','No se pudo conectar con n8n.',True)
-    except ValueError:
+    except (ValueError, TypeError):
         return failure(rid,'INVALID_RESPONSE','Respuesta incompatible.')
     except requests.exceptions.RequestException:
         return failure(rid,'DEPENDENCY_UNAVAILABLE','Error de comunicación HTTP.')

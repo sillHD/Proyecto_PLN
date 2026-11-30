@@ -1,0 +1,52 @@
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.2.0, pluggy-1.7.0 -- /workspaces/Proyecto_PLN/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspaces/Proyecto_PLN
+plugins: anyio-4.16.0
+collecting ... collected 43 items
+
+tests/ui/test_analytics.py::test_fixture[S08] PASSED                     [  2%]
+tests/ui/test_analytics.py::test_fixture[S09 lote] PASSED                [  4%]
+tests/ui/test_analytics.py::test_fixture[S09 env\xedo] PASSED            [  6%]
+tests/ui/test_analytics.py::test_unknown PASSED                          [  9%]
+tests/ui/test_analytics.py::test_exports PASSED                          [ 11%]
+tests/ui/test_client.py::test_consulta PASSED                            [ 13%]
+tests/ui/test_client.py::test_aclaracion PASSED                          [ 16%]
+tests/ui/test_client.py::test_confirmacion[S03-None] PASSED              [ 18%]
+tests/ui/test_client.py::test_confirmacion[S05 permiso-FORBIDDEN] PASSED [ 20%]
+tests/ui/test_client.py::test_confirmacion[S05 conflicto-VERSION_CONFLICT] PASSED [ 23%]
+tests/ui/test_client.py::test_confirmacion[S05 vencida-EXPIRED_OPERATION] PASSED [ 25%]
+tests/ui/test_client.py::test_timeout PASSED                             [ 27%]
+tests/ui/test_client.py::test_id_incompatible PASSED                     [ 30%]
+tests/ui/test_compatibility.py::test_sparse_proposal PASSED              [ 32%]
+tests/ui/test_compatibility.py::test_missing_not_zero PASSED             [ 34%]
+tests/ui/test_compatibility.py::test_http_status[200-ok-ok] PASSED       [ 37%]
+tests/ui/test_compatibility.py::test_http_status[403-error-error] PASSED [ 39%]
+tests/ui/test_compatibility.py::test_http_status[200-error-INVALID_RESPONSE] PASSED [ 41%]
+tests/ui/test_compatibility.py::test_http_status[503-ok-INVALID_RESPONSE] PASSED [ 44%]
+tests/ui/test_compatibility.py::test_http_status[302-ok-INVALID_RESPONSE] PASSED [ 46%]
+tests/ui/test_compatibility.py::test_malformed_evidence PASSED           [ 48%]
+tests/ui/test_compatibility.py::test_invalid_proposal PASSED             [ 51%]
+tests/ui/test_compatibility.py::test_procedure_evidence_preserved PASSED [ 53%]
+tests/ui/test_interaction.py::test_chat_rerun PASSED                     [ 55%]
+tests/ui/test_interaction.py::test_new_and_restore PASSED                [ 58%]
+tests/ui/test_interaction.py::test_confirm_and_views PASSED              [ 60%]
+tests/ui/test_interaction.py::test_cancel PASSED                         [ 62%]
+tests/ui/test_interaction.py::test_quality_read_only PASSED              [ 65%]
+tests/ui/test_presentation.py::test_display_does_not_change_source PASSED [ 67%]
+tests/ui/test_presentation.py::test_unknown_is_not_zero PASSED           [ 69%]
+tests/ui/test_presentation.py::test_colombia_time PASSED                 [ 72%]
+tests/ui/test_reports.py::test_snapshot[0] PASSED                        [ 74%]
+tests/ui/test_reports.py::test_snapshot[5] PASSED                        [ 76%]
+tests/ui/test_reports.py::test_filter PASSED                             [ 79%]
+tests/ui/test_reports.py::test_csv PASSED                                [ 81%]
+tests/ui/test_reports.py::test_excel PASSED                              [ 83%]
+tests/ui/test_reports.py::test_pdf PASSED                                [ 86%]
+tests/ui/test_views.py::test_inventory_same_fixture[0] PASSED            [ 88%]
+tests/ui/test_views.py::test_inventory_same_fixture[5] PASSED            [ 90%]
+tests/ui/test_views.py::test_filters PASSED                              [ 93%]
+tests/ui/test_views.py::test_order_after_block PASSED                    [ 95%]
+tests/ui/test_views.py::test_order_before_block PASSED                   [ 97%]
+tests/ui/test_views.py::test_logistics_no_external_effects PASSED        [100%]
+
+============================== 43 passed in 2.51s ==============================

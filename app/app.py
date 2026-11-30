@@ -76,7 +76,7 @@ with st.sidebar:
         st.caption('Historial temporal; conversaciones fijadas y activa protegidas.')
         if st.button('Eliminar todo el historial'):
             confirmar_historial()
-    st.caption('Universidad Nacional de Colombia · Sede Manizales · V0.9.1')
+    st.caption('Universidad Nacional de Colombia · Sede Manizales · V0.9.4')
 
 
 def mostrar_respuesta(data,conv):
@@ -92,6 +92,8 @@ def mostrar_respuesta(data,conv):
             for record in data['evidence']:
                 st.write('Fuente:',record.get('source'),'Identificador:',record.get('record_id'))
                 st.write('Actualización:',fecha(record.get('updated_at')),'Versión:',record.get('version'))
+                if record.get('procedure_id'):
+                    st.write('Procedimiento:',record['procedure_id'],'Versión:',record.get('procedure_version') or 'Sin datos')
                 st.json(record.get('data',{}))
     if CONFIG.app_mode=='fixture':
         with st.expander('Respuesta JSON simulada'):

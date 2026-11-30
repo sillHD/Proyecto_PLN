@@ -2,23 +2,38 @@ from views.presentation import fecha
 import streamlit as st
 from datetime import datetime, timezone
 from client import confirmar_operacion
+from config import CONFIG
+from contract_checks import comparison_rows, target_rows, validate_proposal
 
 LABELS={'physical_quantity':'Existencias físicas','conforming_quantity':'Conformes','held_quantity':'Retenidas','assigned_quantity':'Asignadas utilizables','free_quantity':'Libres','replacement_needed':'Reposición necesaria'}
 
 
 def mostrar_confirmacion(proposal, conversation, session_id):
+    try:
+        validate_proposal(proposal)
+    except (ValueError, TypeError):
+        st.error('Propuesta incompatible. No se puede confirmar.')
+        return
     oid=proposal['operation_id']
-    entry=conversation['operations'][oid]
+    entry=conversation.get('operations',{}).get(oid)
     st.subheader('Propuesta de bloqueo parcial')
     st.caption('Simulación de UI · No modifica la DB')
     st.write('Operación:',oid)
-    st.write('Lote:',proposal['target']['lot_id'],'Pedido:',proposal['target']['order_id'])
+    for name, value in target_rows(proposal):
+        st.write(name+':',value)
     st.write('Cantidad:',proposal['quantity'],proposal['unit'])
     st.write('Motivo:',proposal['reason'])
     st.write('Versiones esperadas:',proposal['expected_versions'])
     st.write('Vigencia:',fecha(proposal['expires_at']))
-    st.table([{'Indicador':label,'Antes':proposal['before'][key],'Después':proposal['after'][key]} for key,label in LABELS.items()])
-    st.warning('Efecto previsto: reponer cinco piezas del pedido P-018.')
+    st.table(comparison_rows(proposal))
+    replacement=proposal['after'].get('replacement_needed')
+    if replacement is not None:
+        st.warning(f'Efecto previsto: reposición de {replacement} {proposal["unit"]}.')
+    else:
+        st.caption('Reposición e impacto en pedidos: sin datos en la propuesta.')
+    if CONFIG.app_mode != 'fixture' or entry is None:
+        st.warning('Vista previa de solo lectura. Confirmación no habilitada.')
+        return
     if entry['status']!='pending':
         st.info('Estado: '+entry['status'])
         if entry.get('result'):
@@ -49,5 +64,5 @@ def mostrar_confirmacion(proposal, conversation, session_id):
         entry['result']=result
         entry['status']='confirmada (simulada)' if result['status']=='ok' else 'rechazada (simulada)'
         if result['status']=='ok':
-            conversation['held']=5
+            conversation['held']=result['evidence'][0]['data']['held_quantity']
         st.rerun()
