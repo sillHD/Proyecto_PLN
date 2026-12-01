@@ -23,4 +23,6 @@ TOOLS.append(tool('analizar_calidad',
  'Calcular estadísticas REALES de la DB con código, solo lectura de inventario. Ámbitos lot, reference, supplier, fabrication, shipment. Aclarar procedencia y período/etapa. Si no se dan fechas, declarar todo el historial. No inventar cifras, causalidad ni comparadores; transmitir todas las advertencias.',
  dict(target_type=dict(type='string',enum=['lot','reference','supplier','fabrication','shipment']),target_id=S,
       stage=dict(type='string',enum=['incoming','in_process','pre_dispatch','post_dispatch']),
-      start_at=dict(type='string'),end_at=dict(type='string')),required=['target_type','target_id']))
+      start_at=dict(type=['string','null']),
+      end_at=dict(type=['string','null'])),
+      required=['target_type','target_id','stage','start_at','end_at']))

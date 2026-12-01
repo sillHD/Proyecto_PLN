@@ -46,7 +46,7 @@ class Router:
             budget=float(s['AI_BUDGET_USD'])-float(s['AI_RESERVE_USD'])
             reservation=self.store.reserve(ceiling,budget)
             body=dict(model=model,messages=messages,tools=tools,temperature=0,max_tokens=max_out,
-                      parallel_tool_calls=False,reasoning={'enabled':False},
+                      reasoning={'enabled':False},
                       provider=dict(require_parameters=True,sort='price',max_price=dict(prompt=p_in*1e6,completion=p_out*1e6)))
             # No retry: timeout/uncertain charge keeps the full reservation.
             r=await self.client.post(base+'/chat/completions',json=body,headers=headers)
