@@ -12,7 +12,19 @@ def export_snapshot(raw, narrative):
       groups=[dict(group=g['dimension']+': '+g['key'],inspected=g['denominator'],nonconforming=g['numerator'],rate=g['rate']) for g in raw['groups']],
       defects=[dict(defect=d['code'],count=d['records'],unit='registros de defecto') for d in raw['defect_types']],
       series=[dict(date=d['period'],inspected=d['denominator'],nonconforming=d['numerator'],rate=d['rate']) for d in raw['series']],
-      trace=[])
+      trace=[
+          dict(
+              lot_id=e.get('data', {}).get('lot_id'),
+              supplier=e.get('data', {}).get('supplier_id'),
+              record_id=e.get('record_id'),
+              source=e.get('source'),
+              stage=e.get('data', {}).get('stage'),
+              outcome=e.get('data', {}).get('outcome'),
+              updated_at=e.get('updated_at'),
+              version=e.get('version')
+          )
+          for e in raw.get('evidence', [])
+      ])
 
 def mostrar_analisis_integrado(raw,narrative,request_id):
     st.subheader('Análisis de calidad · DB de demostración')
@@ -33,7 +45,11 @@ def mostrar_analisis_integrado(raw,narrative,request_id):
                 st.bar_chart(rows,x='grupo',y='tasa')
         if raw['series']:
             st.caption('Evolución mensual · etapa y período indicados')
-            st.line_chart(raw['series'],x='period',y='rate')
+            if len(raw['series']) == 1:
+                st.scatter_chart(raw['series'], x='period', y='rate')
+                st.caption('Solo existe un periodo; no es posible establecer una tendencia temporal.')
+            else:
+                st.line_chart(raw['series'], x='period', y='rate')
     if raw['defect_types']:
         st.caption('Registros de defectos: una pieza puede tener más de uno')
         st.bar_chart(raw['defect_types'],x='code',y='records')

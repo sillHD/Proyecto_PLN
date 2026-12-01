@@ -15,6 +15,7 @@ from views.dashboard import mostrar_dashboard
 from views.reports import mostrar_reportes
 from views.analytics import mostrar_analisis
 from views.integrated_analysis import mostrar_analisis_integrado
+from views.integrated_workspace import mostrar_workspace_integrado
 
 st.set_page_config(page_title='Bodega IA',layout='wide',initial_sidebar_state='expanded')
 inicializar_estado()
@@ -139,7 +140,7 @@ if pagina=='Asistente inteligente':
         st.rerun()
 elif pagina in ('Inventario','Pedidos','Logística','Indicadores','Reportes','Análisis de calidad'):
     if CONFIG.app_mode != 'fixture':
-        st.warning('Vista integrada general pendiente de conexión de este módulo. Usa el chat para consultar datos reales. No se muestran fixtures en modo integrado.')
+        mostrar_workspace_integrado(pagina, conv)
     else:
         {'Inventario':mostrar_inventario,'Pedidos':mostrar_pedidos,'Logística':mostrar_logistica,'Indicadores':mostrar_dashboard,'Reportes':mostrar_reportes,'Análisis de calidad':mostrar_analisis}[pagina](conv)
 else:

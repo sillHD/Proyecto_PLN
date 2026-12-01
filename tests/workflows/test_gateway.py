@@ -233,7 +233,7 @@ class GatewayTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(next(e for e in result['response']['effects'] if e['kind']=='telegram')['status'],'pending')
 
     async def test_quality_real_producer_snapshot_and_no_inventory_write(self):
-        self.queue=[call('analizar_calidad',{'target_type':'lot','target_id':'L-025'}),
+        self.queue=[call('analizar_calidad',{'target_type':'lot','target_id':'L-025','stage':'pre_dispatch','start_at':None,'end_at':None}),
                     dict(role='assistant',content='Se inspeccionaron 10 piezas y 2 fueron no conformes: tasa 20%. Asociación no demuestra causalidad.')]
         result=await self.finish(await self.start('Analiza estadísticamente L-025'))
         self.assertEqual(result['http_status'],200,result)

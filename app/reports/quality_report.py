@@ -8,6 +8,19 @@ from reports.csv_report import safe
 def sections(s):
     yield 'Alcance', ['Campo','Valor'], [(k,s[k]) for k in ('analysis_id','snapshot_id','source','generated_at','cutoff','scope','target_id','coverage','narrative')]+list(s['filters'].items())+ [('Advertencia',w) for w in s['warnings']]
     for name,key,fields in [('Métricas','metrics',['inspected','nonconforming','rate','unit']),('Grupos','groups',['group','inspected','nonconforming','rate']),('Defectos','defects',['defect','count','unit']),('Serie','series',['date','inspected','nonconforming','rate']),('Trazabilidad','trace',['lot_id','supplier'])]:
+        if key == 'trace' and any(
+            'record_id' in r for r in s[key]
+        ):
+            fields = [
+                'record_id',
+                'lot_id',
+                'source',
+                'stage',
+                'outcome',
+                'updated_at',
+                'version'
+            ]
+
         yield name,fields,[[r.get(k) for k in fields] for r in s[key]]
 
 
