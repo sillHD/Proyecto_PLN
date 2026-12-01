@@ -1,0 +1,6 @@
+{
+  "schema_version": "1.0",
+  "request_id": "req-query-demo-001",
+  "query": "inventory",
+  "lot_id": "L-025"
+}

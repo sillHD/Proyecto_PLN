@@ -1,0 +1,45 @@
+{
+  "additionalProperties": false,
+  "description": "Bounded UI reads; never accepts an arbitrary tool, URL or SQL.",
+  "properties": {
+    "schema_version": {
+      "const": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "request_id": {
+      "pattern": "^[A-Za-z0-9_-]{1,80}$",
+      "title": "Request Id",
+      "type": "string"
+    },
+    "query": {
+      "enum": [
+        "inventory",
+        "orders",
+        "locations"
+      ],
+      "title": "Query",
+      "type": "string"
+    },
+    "lot_id": {
+      "anyOf": [
+        {
+          "pattern": "^[A-Za-z0-9_-]{1,80}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Lot Id"
+    }
+  },
+  "required": [
+    "schema_version",
+    "request_id",
+    "query"
+  ],
+  "title": "QueryRequest",
+  "type": "object"
+}

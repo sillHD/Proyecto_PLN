@@ -365,6 +365,74 @@
           "responseCode": "={{ $json.http_status || 503 }}"
         }
       }
+    },
+    {
+      "id": "cb625462-9af9-574c-a95b-8279be0b4f6e",
+      "name": "Entrada consulta",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        1000
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "bodega/v1/query",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "webhookId": "cb625462-9af9-574c-a95b-8279be0b4f6e"
+    },
+    {
+      "id": "249713db-87a1-5a41-b228-2f0036df587f",
+      "name": "Consultar vista sin modelo",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        300,
+        1000
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.GATEWAY_URL + \"/internal/query\" }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ \"Bearer \" + $env.GATEWAY_AUTH_TOKEN }}"
+            },
+            {
+              "name": "X-Actor-Token",
+              "value": "={{ $(\"Entrada consulta\").first().json.headers[\"x-actor-token\"] || \"\" }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $(\"Entrada consulta\").first().json.body }}",
+        "options": {
+          "timeout": 90000
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "41bf651d-3165-584e-9a68-fee15a265f4c",
+      "name": "Respuesta consulta",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        600,
+        1000
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json.response || {schema_version: \"1.0\", request_id: $(\"Entrada consulta\").first().json.body.request_id || \"invalid\", status: \"error\", answer: \"Servicio de integración no disponible; no se reintentó la operación.\", evidence: [], proposed_operation: null, analysis: null, error: {code: \"DEPENDENCY_UNAVAILABLE\", message: \"Servicio de integración no disponible\", retryable: true, details: {} } } }}",
+        "options": {
+          "responseCode": "={{ $json.http_status || 503 }}"
+        }
+      }
     }
   ],
   "connections": {
@@ -504,6 +572,28 @@
         [
           {
             "node": "Respuesta analisis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Entrada consulta": {
+      "main": [
+        [
+          {
+            "node": "Consultar vista sin modelo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Consultar vista sin modelo": {
+      "main": [
+        [
+          {
+            "node": "Respuesta consulta",
             "type": "main",
             "index": 0
           }

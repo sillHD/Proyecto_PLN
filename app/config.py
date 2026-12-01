@@ -11,6 +11,7 @@ class Config:
     confirm_url: str
     timeout: float
     schema_version: str = "1.0"
+    query_url: str = ""
 
 
 def cargar_configuracion():
@@ -35,7 +36,8 @@ def cargar_configuracion():
         app_mode=mode,
         chat_url=os.getenv("N8N_CHAT_URL", ""),
         confirm_url=os.getenv("N8N_CONFIRM_URL", ""),
-        timeout=timeout
+        timeout=timeout,
+        query_url=os.getenv("N8N_QUERY_URL", "")
     )
 
 

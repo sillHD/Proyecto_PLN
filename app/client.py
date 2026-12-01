@@ -63,3 +63,22 @@ def confirmar_operacion(session_id, proposal, idempotency_key, scenario='ok'):
     if headers is None:
         return failure(request['request_id'],'UNAUTHENTICATED','Introduce tu credencial de usuario en la barra lateral.')
     return enviar_http(CONFIG.confirm_url,request,headers)
+
+
+def consultar_vista(query, lot_id=None):
+    """Read via n8n; no language model and no mutation endpoint."""
+    request=dict(schema_version='1.0',request_id=str(uuid4()),query=query)
+    if lot_id is not None:
+        request['lot_id']=lot_id
+    headers=actor_headers()
+    if headers is None:
+        return failure(request['request_id'],'UNAUTHENTICATED',
+                       'Introduce tu credencial de usuario en la barra lateral.')
+    response=enviar_http(CONFIG.query_url,request,headers)
+    if response.get('status')=='ok':
+        result=response.get('query_result')
+        expected=dict if query=='inventory' else list
+        if (not isinstance(result,dict) or result.get('schema_version')!='1.0'
+                or result.get('status')!='ok' or not isinstance(result.get('data'),expected)):
+            return failure(request['request_id'],'INVALID_RESPONSE','Respuesta de consulta incompatible.')
+    return response

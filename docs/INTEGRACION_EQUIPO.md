@@ -205,3 +205,11 @@ Ya existen esquemas generados, herramientas y ejemplos en [contracts/v1](../cont
 Se añade el servicio gateway al arranque común: no accede a tablas de inventario; guarda memoria/consumo propios y llama al backend de Julián por HTTP. n8n dirige un ciclo explícito modelo-herramientas con nodos nativos, más ruta separada de confirmación.
 G1/G2 se probaron en n8n real con modelo simulado y consumidor HTTP de Streamlit. Esto no cierra la prueba con DeepSeek real ni todos los CA. Google Calendar y Telegram se implementaron, pero solo se probaron con mocks.
 Autenticación demo definida en el README de contratos. La credencial se introduce en la sesión de Streamlit, no en el prompt; al cambiarla se limpia el historial visual. Revisión conjunta T20 aún pendiente. T17 real se consume con un adaptador y snapshots persistidos; las cifras de la UI integrada salen de la DB.
+# Adición del 1 de diciembre: consultas operativas
+
+Se materializa la ruta propuesta por Daniela `POST /webhook/bodega/v1/query`.
+Consume contrato v1 generado, cabecera `X-Actor-Token` y devuelve el envoltorio
+existente con `query_result` aditivo. Propósito: lectura autenticada de lote,
+pedidos por lote y cuarentenas, sin modelo. Gateway y UI se actualizan juntos.
+No cambia rutas, permisos ni confirmaciones existentes. Ver
+[evidencia y límites](../evidencias/ismael/CONSULTAS_VISTAS_V1.md).

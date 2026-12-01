@@ -1,7 +1,7 @@
 """Generate shared executable schemas from runtime models; no network."""
 import json
 from pathlib import Path
-from infra.gateway.contracts import ChatRequest,ConfirmRequest,AnalysisRequest
+from infra.gateway.contracts import ChatRequest,ConfirmRequest,AnalysisRequest,QueryRequest
 from infra.gateway.tools import TOOLS
 ROOT=Path(__file__).parent/'v1'
 
@@ -42,10 +42,12 @@ response={'$schema':'https://json-schema.org/draft/2020-12/schema','type':'objec
 write(ROOT/'chat.schema.json',ChatRequest.model_json_schema())
 write(ROOT/'confirm.schema.json',ConfirmRequest.model_json_schema())
 write(ROOT/'analysis-request.schema.json',AnalysisRequest.model_json_schema())
+write(ROOT/'query-request.schema.json',QueryRequest.model_json_schema())
 write(ROOT/'response.schema.json',response)
 write(ROOT/'analysis.schema.json',analysis_schema)
 write(ROOT/'tools.json',TOOLS)
 for name,data in {
+ 'query-request':dict(schema_version='1.0',request_id='req-query-demo-001',query='inventory',lot_id='L-025'),
  'chat-request':dict(schema_version='1.0',request_id='req-demo-001',session_id='ses-demo-001',message='Consulta L-025'),
  'chat-response':dict(schema_version='1.0',request_id='req-demo-001',status='ok',answer='Ejemplo de contrato, no resultado ejecutado.',
      evidence=[],proposed_operation=None,analysis=None,error=None),

@@ -171,6 +171,38 @@ class GatewayTests(unittest.IsolatedAsyncioTestCase):
         order=next(x['data'] for x in ev if x['data'].get('order_id')=='P-018')
         self.assertIn('scheduled_at',order)
         self.assertTrue(any(x['data'].get('location_id')=='CUAR-01' for x in ev))
+
+    async def test_ui_queries_use_real_domain_without_model_or_writes(self):
+        headers={**self.headers,'X-Actor-Token':'test-viewer'}
+        for query in ('inventory','orders','locations'):
+            body=dict(schema_version='1.0',request_id='query-'+query,query=query)
+            if query!='locations':body['lot_id']='L-025'
+            out=(await self.client.post('/internal/query',headers=headers,json=body)).json()
+            self.assertEqual(out['http_status'],200,out)
+            result=out['response']['query_result']
+            if query=='inventory':self.assertEqual(result['data']['physical_quantity'],40)
+            if query=='orders':self.assertEqual(result['data'][0]['order_id'],'P-018')
+            if query=='locations':self.assertEqual(result['data'][0]['location_id'],'CUAR-01')
+        self.assertFalse(self.prompts);self.assertFalse(self.external_calls)
+        self.assertEqual(self.held(),0)
+        with sqlite3.connect(self.db) as c:
+            self.assertEqual(c.execute('SELECT COUNT(*) FROM inventory_movements').fetchone()[0],0)
+
+    async def test_ui_queries_reject_invalid_identity_or_mutation_and_propagate_not_found(self):
+        body=dict(schema_version='1.0',request_id='query-denied',query='inventory',lot_id='L-025')
+        for headers,expected in (({'Authorization':'Bearer gateway-test'},401),
+                                 ({'X-Actor-Token':'test-viewer'},401)):
+            out=(await self.client.post('/internal/query',headers=headers,json=body)).json()
+            self.assertEqual(out['http_status'],expected)
+        for changed in ({'query':'preparar_bloqueo'},{'lot_id':None},
+                        {'query':'locations'},{'lot_id':'../inventory'}, {'role':'quality'}):
+            out=(await self.client.post('/internal/query',headers=self.headers,json={**body,**changed})).json()
+            self.assertEqual(out['http_status'],400,out)
+        out=(await self.client.post('/internal/query',headers=self.headers,
+                                   json={**body,'lot_id':'L-999999'})).json()
+        self.assertEqual(out['http_status'],404)
+        self.assertEqual(out['response']['error']['code'],'NOT_FOUND')
+        self.assertFalse(self.prompts);self.assertEqual(self.held(),0)
     async def test_stale_proposal(self):
         p=await self.proposal()
         with sqlite3.connect(self.db) as c:c.execute("UPDATE lots SET version=version+1 WHERE lot_id='L-025'")

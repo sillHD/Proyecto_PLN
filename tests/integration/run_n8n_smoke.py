@@ -108,16 +108,28 @@ def main():
             stored=client.post('/webhook/bodega/v1/analysis',headers=headers,json=dict(schema_version='1.0',request_id='req-snapshot',analysis_id=analysis['analysis_id']))
             assert stored.status_code==200,stored.text
             assert stored.json()['analysis']==analysis
+            # UI-only reads traverse n8n without consuming a model step.
+            for query in ('inventory','orders','locations'):
+                body=dict(schema_version='1.0',request_id='req-query-'+query,query=query)
+                if query!='locations':body['lot_id']='L-025'
+                result=client.post('/webhook/bodega/v1/query',headers=headers,json=body)
+                assert result.status_code==200,result.text
+                assert result.json()['query_result']['status']=='ok'
+            denied=client.post('/webhook/bodega/v1/query',json=body)
+            assert denied.status_code==401,denied.text
             # Exercise Daniela's actual HTTP consumer against n8n, not a request mock.
             sys.path.insert(0,str(ROOT/'app'))
             import client as ui_client
             from config import Config
             ui_client.CONFIG=Config('integrated',f'http://127.0.0.1:{n8n_port}/webhook/bodega/v1/chat',
-                f'http://127.0.0.1:{n8n_port}/webhook/bodega/v1/confirm',90)
+                f'http://127.0.0.1:{n8n_port}/webhook/bodega/v1/confirm',90,
+                query_url=f'http://127.0.0.1:{n8n_port}/webhook/bodega/v1/query')
             ui_client.actor_headers=lambda:headers
             os.environ['NO_PROXY']='127.0.0.1,localhost'
             consumer=ui_client.consultar_agente('Consulta L-025','ses-ui-consumer')
             assert consumer['status']=='ok' and consumer['evidence'],consumer
+            view=ui_client.consultar_vista('inventory','L-025')
+            assert view['query_result']['data']['held_quantity']==5,view
             # Transport outage must also produce stable JSON, without leaking HTTP error details.
             gateway_process.terminate();gateway_process.wait(timeout=8)
             unavailable=client.post('/webhook/bodega/v1/chat',headers=headers,json=dict(schema_version='1.0',

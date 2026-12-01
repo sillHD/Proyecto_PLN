@@ -7,7 +7,7 @@ from pydantic import ValidationError as ModelError
 ROOT=Path(__file__).resolve().parents[2]
 class ContractTests(unittest.TestCase):
     def test_examples_validate(self):
-        for stem,kind in [('chat-request','chat'),('chat-response','response'),('confirm-request','confirm')]:
+        for stem,kind in [('chat-request','chat'),('chat-response','response'),('confirm-request','confirm'),('query-request','query-request')]:
             schema=json.loads((ROOT/f'contracts/v1/{kind}.schema.json').read_text())
             Draft202012Validator.check_schema(schema)
             Draft202012Validator(schema).validate(json.loads((ROOT/f'contracts/v1/examples/{stem}.json').read_text()))
@@ -27,5 +27,7 @@ class ContractTests(unittest.TestCase):
         self.assertEqual(w['settings']['saveDataErrorExecution'],'none')
         self.assertFalse(w['active'])
         self.assertEqual(nodes['Entrada chat']['parameters']['path'],'bodega/v1/chat')
+        self.assertEqual(nodes['Entrada consulta']['parameters']['path'],'bodega/v1/query')
+        self.assertEqual(w['connections']['Consultar vista sin modelo']['main'][0][0]['node'],'Respuesta consulta')
         for n in w['nodes']:self.assertNotIn('credentials',n)
 if __name__=='__main__':unittest.main()

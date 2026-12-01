@@ -52,3 +52,10 @@ Cierre: contratos ejecutables versionados, fixtures S01-S09, versiones de entorn
 Python 3.11.18 común; n8n 2.49.9. Google Calendar y Telegram seleccionados por el usuario. Contratos ejecutables en contracts/v1; autenticación por credencial de actor de demostración fuera del prompt.
 T08/T09/T11/T12 tienen implementación y verificaciones indicadas, sin declarar llamadas reales a proveedores. T17 llegó durante el desarrollo y fue integrado en T19 con cálculo real, persistencia de snapshot y gráficos/descargas en el chat. El formato previo de la pestaña de Daniela sigue como fixture en su modo, sin presentarse como fuente real.
 Pruebas y arranque en n8n/README.md; revisar juntos antes de dar por cerrados T10/T20.
+
+## Consultas de vistas operativas — 1 de diciembre
+T06/T08/T13/T14/T20: se conecta el workspace de Daniela a una ruta n8n
+autenticada de solo lectura, con contrato y consumidor compartidos.
+205 pruebas y 18 subpruebas aprobadas; publicación/aceptación del nuevo
+workflow en Codespaces pendientes. Sin llamadas pagadas ni envíos externos
+durante esta validación. [Evidencia y despliegue](evidencias/ismael/CONSULTAS_VISTAS_V1.md).

@@ -233,15 +233,24 @@
             ]
           },
           "start_at": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "end_at": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
           "target_type",
-          "target_id"
+          "target_id",
+          "stage",
+          "start_at",
+          "end_at"
         ],
         "additionalProperties": false
       }

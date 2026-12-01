@@ -150,3 +150,10 @@ El backend de Julián publica /v1/tools/analisis_calidad. La herramienta del age
 Gateway conserva source_analysis_id/source_snapshot_id, agrega cautelas de comparador/grupos pequeños y crea un analysis_id propio con snapshot inmutable, asociado al actor. El resultado incluye narrativa, métricas, grupos, series y advertencias. Puede recuperarse sin recalcular mediante POST /webhook/bodega/v1/analysis con schema_version, request_id, analysis_id y credencial de actor.
 En modo integrado, el chat muestra gráficos y permite PDF/Excel/CSV usando los exportadores de Daniela y un adaptador explícito de su formato de UI. Los archivos se generan desde ese mismo resultado. La pestaña de análisis de fixtures se conserva como demostración; no se mezcla con el resultado real del chat.
 L-025 tiene 2 no conformes de 10 piezas inspeccionadas en la demo T17; esto no implica que todo el lote físico de 40 tenga 20% de defectos. El conteo de inspección es independiente del bloqueo de inventario. Las tasas y advertencias son descriptivas, no prueban causalidad de proveedor.
+# Adición: consultas autenticadas para vistas
+
+La ruta nueva `/webhook/bodega/v1/query` conecta Inventario, Pedidos, Logística e
+Indicadores mediante el gateway, sin usar OpenRouter. La imagen y el workflow
+publicado deben actualizarse: reconstruir únicamente Streamlit no basta.
+Ver [contrato, pruebas y actualización en Codespaces](../evidencias/ismael/CONSULTAS_VISTAS_V1.md).
+El recorrido nuevo en n8n y la aceptación del despliegue quedan por comprobar.

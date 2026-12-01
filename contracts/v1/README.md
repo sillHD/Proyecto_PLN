@@ -22,3 +22,11 @@ Las herramientas de consulta nuevas son vistas HTTP del backend; ninguna consult
 `analysis` contiene el productor T17 real cuando se solicita analizar_calidad; en otras consultas es null. Los ejemplos JSON son de contrato y no evidencia de ejecución. La nueva entrada de recuperación se valida con analysis-request.schema.json; POST /webhook/bodega/v1/analysis devuelve el mismo snapshot solo al actor propietario. analysis_id identifica el resultado guardado y source_analysis_id/source_snapshot_id conservan las huellas del productor original.
 
 Los esquemas aceptan fecha/version null en evidencia para fuentes que no tienen ese campo (por ejemplo catálogo de ubicaciones); se muestran como dato no registrado, nunca se inventan.
+# Consultas de vistas operativas (adición v1)
+
+POST `/webhook/bodega/v1/query` por red interna n8n, con `X-Actor-Token`.
+Entrada en `query-request.schema.json` y ejemplo `examples/query-request.json`.
+`query`: inventory u orders requieren lot_id; locations no recibe lote.
+La respuesta conserva el envoltorio v1 y añade `query_result` con la respuesta de dominio.
+Solo lectura, sin modelo ni llamadas externas. Configuración, límites y pruebas en
+[CONSULTAS_VISTAS_V1.md](../../evidencias/ismael/CONSULTAS_VISTAS_V1.md).

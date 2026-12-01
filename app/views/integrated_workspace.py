@@ -1,6 +1,13 @@
 """Coordinación de las vistas integradas de Daniela."""
 
 import streamlit as st
+import hashlib
+
+from client import consultar_vista
+from views.integrated_inventory import mostrar_inventario_integrado
+from views.integrated_orders import mostrar_pedidos_integrados
+from views.integrated_logistics import mostrar_logistica_integrada
+from views.integrated_dashboard import mostrar_indicadores_integrados
 
 from views.integrated_analysis import mostrar_analisis_integrado
 
@@ -83,12 +90,44 @@ def mostrar_workspace_integrado(pagina, conv):
 
         return
 
-    st.warning(
-        "La conexión autenticada de esta vista "
-        "está pendiente de coordinación con n8n."
-    )
+    consultas = {"Inventario": "inventory", "Pedidos": "orders",
+                 "Logística": "locations", "Indicadores": "inventory"}
+    if pagina not in consultas:
+        st.info("Vista no disponible.")
+        return
 
-    st.caption(
-        "No se muestran datos simulados como "
-        "inventario persistente."
-    )
+    st.caption("Consulta de solo lectura por n8n, sin consumo de IA. "
+               "Los indicadores son por lote; logística muestra cuarentenas activas.")
+    lot_id = None
+    if pagina != "Logística":
+        lot_id = st.text_input("Identificador del lote", key="query_lot_" + pagina).strip()
+
+    # Results are isolated by credential and current conversation. Never cache globally.
+    identity = hashlib.sha256(st.session_state["actor_token"].encode()).hexdigest()
+    cache_key = "query_result_" + pagina
+    scope = (identity, st.session_state.get("session_id"), lot_id)
+    if st.button("Consultar datos", key="query_submit_" + pagina):
+        st.session_state.pop(cache_key, None)
+        if lot_id == "":
+            st.warning("Indica el identificador del lote.")
+        else:
+            with st.spinner("Consultando registros…"):
+                result = consultar_vista(consultas[pagina], lot_id)
+            st.session_state[cache_key] = (scope, result)
+
+    saved = st.session_state.get(cache_key)
+    if not saved or saved[0] != scope:
+        st.info("Pulsa Consultar datos para obtener registros actuales.")
+        return
+    response = saved[1]
+    if response.get("status") != "ok":
+        st.error(response.get("answer", "No se pudo completar la consulta."))
+    else:
+        render = {"Inventario": mostrar_inventario_integrado,
+                  "Pedidos": mostrar_pedidos_integrados,
+                  "Logística": mostrar_logistica_integrada,
+                  "Indicadores": mostrar_indicadores_integrados}
+        render[pagina](response["query_result"])
+        st.caption("Resultado de la última consulta. Pulsa Consultar datos para actualizarlo.")
+    with st.expander("Respuesta JSON del servicio"):
+        st.json(response)

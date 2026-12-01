@@ -49,3 +49,11 @@ class AnalysisRequest(BaseModel):
     schema_version: Literal['1.0']
     request_id: str = Field(pattern=ID)
     analysis_id: str = Field(pattern=ID)
+
+class QueryRequest(BaseModel):
+    """Bounded UI reads; never accepts an arbitrary tool, URL or SQL."""
+    model_config = ConfigDict(extra='forbid')
+    schema_version: Literal['1.0']
+    request_id: str = Field(pattern=ID)
+    query: Literal['inventory', 'orders', 'locations']
+    lot_id: str | None = Field(default=None, pattern=ID)

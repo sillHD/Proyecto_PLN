@@ -19,7 +19,7 @@ def branch(name,state,pos):
   conditions=[dict(id='state',leftValue='={{ $json.state }}',rightValue=state,
                    operator=dict(type='string',operation='equals'))],combinator='and'),options={}),pos,2.2)
 def reply(name,pos):
- trigger='Entrada analisis' if 'analisis' in name else 'Entrada confirmacion' if 'confirmacion' in name else 'Entrada chat'
+ trigger='Entrada consulta' if 'consulta' in name else 'Entrada analisis' if 'analisis' in name else 'Entrada confirmacion' if 'confirmacion' in name else 'Entrada chat'
  body='={{ $json.response || {schema_version: "1.0", request_id: $("'+trigger+'").first().json.body.request_id || "invalid", status: "error", answer: "Servicio de integración no disponible; no se reintentó la operación.", evidence: [], proposed_operation: null, analysis: null, error: {code: "DEPENDENCY_UNAVAILABLE", message: "Servicio de integración no disponible", retryable: true, details: {} } } }}'
  return node(name,'respondToWebhook',dict(respondWith='json',responseBody=body,
   options=dict(responseCode='={{ $json.http_status || 503 }}')),pos,1.4)
@@ -37,7 +37,10 @@ nodes=[
  reply('Respuesta confirmacion',[600,500]),
  node('Entrada analisis','webhook',dict(httpMethod='POST',path='bodega/v1/analysis',responseMode='responseNode',options={}),[0,750],2),
  http('Recuperar snapshot','/internal/analysis','={{ $("Entrada analisis").first().json.body }}',[300,750],'Entrada analisis'),
- reply('Respuesta analisis',[600,750])]
+ reply('Respuesta analisis',[600,750]),
+ node('Entrada consulta','webhook',dict(httpMethod='POST',path='bodega/v1/query',responseMode='responseNode',options={}),[0,1000],2),
+ http('Consultar vista sin modelo','/internal/query','={{ $("Entrada consulta").first().json.body }}',[300,1000],'Entrada consulta'),
+ reply('Respuesta consulta',[600,1000])]
 # Stable webhook ids required for production registration.
 for n in nodes:
  if n['type'].endswith('.webhook'):n['webhookId']=n['id']
@@ -55,6 +58,8 @@ connect('Entrada confirmacion',['Confirmar fuera del modelo'])
 connect('Confirmar fuera del modelo',['Respuesta confirmacion'])
 connect('Entrada analisis',['Recuperar snapshot'])
 connect('Recuperar snapshot',['Respuesta analisis'])
+connect('Entrada consulta',['Consultar vista sin modelo'])
+connect('Consultar vista sin modelo',['Respuesta consulta'])
 workflow=dict(id='BodegaTrazabilidadV1',name='Bodega - agente con herramientas y confirmacion v1',active=False,
  nodes=nodes,connections=connections,settings=dict(executionOrder='v1',executionTimeout=240,
  saveExecutionProgress=False,saveDataErrorExecution='none',saveDataSuccessExecution='none',saveManualExecutions=False),

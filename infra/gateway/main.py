@@ -17,7 +17,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from jsonschema import validate, ValidationError as SchemaError
 from pydantic import ValidationError
-from .contracts import ChatRequest, ConfirmRequest, RunRequest, AnalysisRequest, Fault, envelope
+from .contracts import ChatRequest, ConfirmRequest, RunRequest, AnalysisRequest, QueryRequest, Fault, envelope
 from .model import Router
 from .store import Store
 from .tools import TOOLS
@@ -226,6 +226,26 @@ def create_app(settings=None, client=None):
             if run and doc is not None and run['state']!='done':
                 doc['result']=result;store.save(run,doc,'done')
             return result
+    @app.post('/internal/query')
+    async def query(request:Request):
+        rid='invalid'
+        try:
+            internal(request); req=await parse(request,QueryRequest); rid=req.request_id
+            actor=principal(request)
+            if req.query in ('inventory','orders') and req.lot_id is None:
+                raise Fault('VALIDATION_ERROR','Indica el identificador del lote')
+            if req.query=='locations' and req.lot_id is not None:
+                raise Fault('VALIDATION_ERROR','La consulta de ubicaciones no recibe lote')
+            names={'inventory':'consultar_lote','orders':'consultar_pedidos_afectados',
+                   'locations':'consultar_ubicaciones'}
+            payload={'schema_version':'1.0'}
+            if req.lot_id is not None: payload['lot_id']=req.lot_id
+            result=await domain('/v1/tools/'+names[req.query],payload,actor['actor_id'])
+            response=envelope(rid,'Consulta de solo lectura completada.',
+                              evidence=result.get('evidence',[]),query_result=result)
+            return dict(state='done',http_status=200,response=response)
+        except Fault as f:return route_result(f,rid)
+
     @app.post('/internal/analysis')
     async def saved_analysis(request:Request):
         rid='invalid'
