@@ -7,6 +7,7 @@ COPY db/ db/
 COPY data/demo/ data/demo/
 COPY procedures/ procedures/
 COPY infra/gateway/ infra/gateway/
+COPY infra/bootstrap.py infra/bootstrap.py
 COPY n8n/prompts/ n8n/prompts/
 COPY contracts/ contracts/
 RUN mkdir -p /data && chown 1000:1000 /data
