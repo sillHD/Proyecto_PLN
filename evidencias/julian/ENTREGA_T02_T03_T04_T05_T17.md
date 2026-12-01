@@ -165,6 +165,8 @@ Si la demo ya existe, el comando se niega a sobrescribirla. Solo si se decide de
 
 ## 5. Evidencia observada y límites
 
+[Historial del workflow de pruebas T02/T03/T04 en GitHub Actions](https://github.com/sillHD/Proyecto_PLN/actions/workflows/t02-tests.yml). Para la entrega formal, conservar el enlace permanente a la ejecución verde correspondiente al commit revisado.
+
 **Ejecución de pruebas de dominio (GitHub Actions, registro compartido por el equipo el 30/11/2026):**
 
 ```text
