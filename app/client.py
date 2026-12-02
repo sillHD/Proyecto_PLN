@@ -82,3 +82,77 @@ def consultar_vista(query, lot_id=None):
                 or result.get('status')!='ok' or not isinstance(result.get('data'),expected)):
             return failure(request['request_id'],'INVALID_RESPONSE','Respuesta de consulta incompatible.')
     return response
+
+
+def recuperar_analisis(analysis_id):
+    """Recupera un snapshot autorizado sin ejecutar el modelo."""
+    import re
+
+    request = {
+        "schema_version": "1.0",
+        "request_id": str(uuid4()),
+        "analysis_id": analysis_id
+    }
+
+    rid = request["request_id"]
+
+    if CONFIG.app_mode != "integrated":
+        return failure(
+            rid,
+            "VALIDATION_ERROR",
+            "Recuperación disponible únicamente en modo integrado."
+        )
+
+    if not isinstance(analysis_id, str) or not re.fullmatch(
+        r"[A-Za-z0-9_-]{1,80}", analysis_id
+    ):
+        return failure(
+            rid,
+            "VALIDATION_ERROR",
+            "Identificador de análisis inválido."
+        )
+
+    headers = actor_headers()
+
+    if headers is None:
+        return failure(
+            rid,
+            "UNAUTHENTICATED",
+            "Introduce tu credencial de usuario."
+        )
+
+    response = enviar_http(
+        CONFIG.analysis_url,
+        request,
+        headers
+    )
+
+    if response.get("status") == "ok":
+        raw = response.get("analysis")
+
+        required = {
+            "analysis_id", "snapshot_id", "generated_at",
+            "scope", "target_id", "filters", "metrics",
+            "groups", "series", "defect_types",
+            "warnings", "snapshot_persisted"
+        }
+
+        if (
+            not isinstance(raw, dict)
+            or not required.issubset(raw)
+            or raw.get("analysis_id") != analysis_id
+            or not raw.get("snapshot_id")
+            or raw.get("snapshot_persisted") is not True
+            or not isinstance(raw.get("metrics"), dict)
+            or not {
+                "numerator", "denominator",
+                "defect_rate", "unit"
+            }.issubset(raw["metrics"])
+        ):
+            return failure(
+                rid,
+                "INVALID_RESPONSE",
+                "Snapshot recuperado incompatible."
+            )
+
+    return response

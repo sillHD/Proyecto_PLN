@@ -1,4 +1,8 @@
 from views.presentation import fecha
+from views.confirmation_details import (
+    mostrar_impacto_propuesto,
+    mostrar_resultado_confirmacion
+)
 import streamlit as st
 from datetime import datetime, timezone
 from client import confirmar_operacion
@@ -28,11 +32,7 @@ def mostrar_confirmacion(proposal, conversation, session_id):
     st.write('Versiones esperadas:',proposal['expected_versions'])
     st.write('Vigencia:',fecha(proposal['expires_at']))
     st.table(comparison_rows(proposal))
-    replacement=proposal['after'].get('replacement_needed')
-    if replacement is not None:
-        st.warning(f'Efecto previsto: reposición de {replacement} {proposal["unit"]}.')
-    else:
-        st.caption('Reposición e impacto en pedidos: sin datos en la propuesta.')
+    mostrar_impacto_propuesto(proposal)
     if entry is None:
         st.warning('Vista previa de solo lectura. Confirmación no habilitada.')
         return
@@ -40,7 +40,7 @@ def mostrar_confirmacion(proposal, conversation, session_id):
         st.info('Estado: '+entry['status'])
         if entry.get('result'):
             result=entry['result']
-            (st.success if result['status']=='ok' else st.error)(result['answer'])
+            mostrar_resultado_confirmacion(result)
             st.caption('Request ID: '+result['request_id'])
         return
     if datetime.fromisoformat(proposal['expires_at']) <= datetime.now(timezone.utc):

@@ -4,6 +4,7 @@ import streamlit as st
 import hashlib
 
 from client import consultar_vista
+from views.analysis_recovery import mostrar_recuperacion_analisis
 from views.integrated_inventory import mostrar_inventario_integrado
 from views.integrated_orders import mostrar_pedidos_integrados
 from views.integrated_logistics import mostrar_logistica_integrada
@@ -55,6 +56,17 @@ def mostrar_workspace_integrado(pagina, conv):
         return
 
     if pagina in ("Análisis de calidad", "Reportes"):
+        modo = st.radio(
+            "Origen del análisis",
+            ["Conversación actual", "Recuperar por ID"],
+            horizontal=True,
+            key="analysis_mode_" + pagina
+        )
+
+        if modo == "Recuperar por ID":
+            mostrar_recuperacion_analisis(pagina)
+            return
+
         resultados = analisis_disponibles(conv)
 
         st.caption(
