@@ -60,3 +60,15 @@ Leer [INTEGRACION_EQUIPO.md](docs/INTEGRACION_EQUIPO.md): carpetas responsables,
 - [Evidencia y límites](evidencias/ismael/IMPLEMENTACION_V1.md).
 
 Google Calendar y Telegram son los canales elegidos. IA pagada y escrituras externas están deshabilitadas por defecto. Python común 3.11.18 y dependencias en requirements.lock. No introducir la clave OpenRouter en el chat de la aplicación.
+
+## Documentación de la interfaz y evidencias
+
+- [Documentación de Daniela](evidencias/daniela/README.md).
+- [Manual de usuario de Bodega IA](evidencias/daniela/MANUAL_USUARIO_STREAMLIT.md).
+- [Anexo de evidencias visuales](evidencias/daniela/ANEXO_EVIDENCIAS_VISUALES.md).
+- [Capturas de Streamlit](evidencias/daniela/capturas_pre_demo/).
+
+Las evidencias corresponden a pruebas documentadas
+durante el desarrollo. Consultar las condiciones de
+congelación para conocer los límites de la versión
+destinada a la presentación.
