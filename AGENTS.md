@@ -1,5 +1,8 @@
 # Instrucciones para Codex
 
+## Congelación de presentación — 2 de diciembre de 2026
+Por instrucción de Ismael, código funcional fijado en c9dc3b435ead9464e0de11ad43809c7ce4f7748b. Hasta terminar la presentación, no introducir cambios funcionales ni de infraestructura salvo un bloqueo explícito autorizado y probado. Se permiten documentos de evidencia y presentación. Leer docs/CONGELACION_DEMO.md y evidencias/ismael/ACEPTACION_PREDEMO_2026-12-02.md: las afirmaciones de proveedores/Docker pendientes en las secciones históricas siguientes se actualizan con esas evidencias, sin declarar aceptación total.
+
 ## Contexto
 Leer README.md, SPEC.md, PLAN.md y TASKS.md antes de modificar el proyecto.
 Proyecto del equipo Julián, Daniela e Ismael. Datos propios ficticios; no utilizar datos personales reales ni copiar el antiguo proyecto HVAC como si fuera la nueva implementación.

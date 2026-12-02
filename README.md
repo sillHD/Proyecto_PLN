@@ -4,7 +4,14 @@ Proyecto final de PLN de Julián, Daniela e Ismael.
 
 Asistente agéntico para el sector metalmecánico: consulta y actualización de inventario de piezas terminadas, guía operativa, coordinación de pedidos/despachos y análisis estadístico de calidad por lote, referencia o envío.
 
-## Estado
+## Estado para la presentación — 2 de diciembre de 2026
+Código funcional congelado en **c9dc3b4**. En Codespaces se verificaron agente real, bloqueo confirmado, persistencia, vistas por n8n, análisis y exportaciones; Calendar y Telegram reales se comprobaron con recuperación manual de un fallo OAuth. No implica aceptación industrial ni disponibilidad garantizada.
+- [Condiciones de congelación y límites](docs/CONGELACION_DEMO.md).
+- [Evidencia final de usuario y exportaciones](evidencias/ismael/ACEPTACION_PREDEMO_2026-12-02.md).
+- [Guion de demostración](docs/GUION_DEMO_10_MIN.md).
+- [Borrador de contenido de presentación](docs/CONTENIDO_PRESENTACION.md); PDF y archivo de diapositivas aún pendientes.
+
+## Estado histórico de implementación
 Hay backend SQLite con migraciones y operaciones confirmadas, interfaz Streamlit, contratos v1 y workflow n8n. Se verificó el recorrido con n8n real y modelo simulado; DeepSeek, Google Calendar y Telegram reales requieren credenciales y prueba autorizada. No hay despliegue público activo.
 
 ## Caso central

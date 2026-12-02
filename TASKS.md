@@ -1,5 +1,8 @@
 # TASKS - Trabajo y evidencia
 
+## Corte de presentación — 2 de diciembre de 2026
+Código funcional congelado en c9dc3b4. [Evidencia final](evidencias/ismael/ACEPTACION_PREDEMO_2026-12-02.md) actualiza los resultados manuales de consultas, memoria, permisos, confirmación, persistencia, vistas, recuperación y exportaciones. Calendar/Telegram reales constan en VALIDACION_REAL_2026-12-01.md. Los estados históricos de la tabla no acreditan el cierre de todos los criterios ni deben interpretarse como ausencia de esas pruebas posteriores. T16 conserva pendientes Presentacion.pdf, archivo fuente y ensayo cronometrado; existe un guion y borrador de 10 diapositivas. No se agregan funciones nuevas para la defensa.
+
 Estado actualizado: hay avances de dominio/UI e integración de Ismael. Las pruebas locales no equivalen a aceptación con proveedores reales. Ver evidencias/ismael/IMPLEMENTACION_V1.md; ningún cierre previo se presume por esta entrega.
 Cada tarea se cierra con ruta de evidencia, comando y resultado; no confundir código escrito con integración verificada.
 
