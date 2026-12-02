@@ -5,6 +5,7 @@ import hashlib
 
 from client import consultar_vista
 from views.analysis_recovery import mostrar_recuperacion_analisis
+from views.analysis_form import mostrar_formulario_analisis
 from views.integrated_inventory import mostrar_inventario_integrado
 from views.integrated_orders import mostrar_pedidos_integrados
 from views.integrated_logistics import mostrar_logistica_integrada
@@ -56,12 +57,24 @@ def mostrar_workspace_integrado(pagina, conv):
         return
 
     if pagina in ("Análisis de calidad", "Reportes"):
+        opciones = [
+            "Conversación actual",
+            "Recuperar por ID"
+        ]
+
+        if pagina == "Análisis de calidad":
+            opciones.append("Generar análisis")
+
         modo = st.radio(
             "Origen del análisis",
-            ["Conversación actual", "Recuperar por ID"],
+            opciones,
             horizontal=True,
             key="analysis_mode_" + pagina
         )
+
+        if modo == "Generar análisis":
+            mostrar_formulario_analisis()
+            return
 
         if modo == "Recuperar por ID":
             mostrar_recuperacion_analisis(pagina)
